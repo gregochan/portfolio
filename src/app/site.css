@@ -246,6 +246,15 @@
   overflow: hidden;
   background: #e2e2dc;
 }
+.card .tilt {
+  perspective: 1400px;
+}
+.card .media {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transform-style: preserve-3d;
+  box-shadow: 0 calc(var(--on, 0) * 28px) calc(var(--on, 0) * 60px) calc(var(--on, 0) * -18px) rgba(10, 10, 10, 0.35);
+  will-change: transform;
+}
 .card .media img,
 .card .media video {
   position: absolute;
@@ -254,11 +263,16 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* the image sits a little bigger than its frame and shifts against the tilt, for depth */
+  transform: scale(calc(1 + var(--on, 0) * 0.06)) translate(calc(var(--px, 0) * 1.6%), calc(var(--py, 0) * 1.6%));
 }
-.card:hover .media img,
-.card:hover .media video {
-  transform: scale(1.025);
+.card .glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(var(--on, 0) * 0.55);
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%);
+  mix-blend-mode: soft-light;
 }
 .card .cap {
   margin-top: 16px;
