@@ -6,7 +6,7 @@
 import * as React from "react";
 
 /** The small graphic under each numeral. */
-export type WarpCardDetail = "slider" | "ring" | "wave" | "cross" | "none";
+export type WarpCardDetail = "slider" | "ring" | "wave" | "cross" | "icon" | "none";
 
 /** One stat card on the ring. */
 export interface WarpCard {
@@ -30,6 +30,8 @@ export interface WarpCard {
   accent?: string;
   /** Labels for the detail: slider ends, or the crosshair pill and its two badges. */
   labels?: string[];
+  /** For detail "icon": SVG path data on a 24 by 24 grid (lucide-style strokes), drawn large in the card's centre. The numeral moves to the top right. */
+  icon?: string[];
 }
 
 export interface WarpCarouselProps {
@@ -536,6 +538,47 @@ function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
       ctx.fillStyle = rgba(white, 0.55);
       ctx.fillText(lab[0], px + 5, 32.5);
     }
+  }
+
+  if (detail === "icon") {
+    const cx0 = 128;
+    const cy0 = 158;
+    // soft halo rings behind the icon
+    for (let i = 0; i < 3; i++) {
+      ctx.strokeStyle = rgba(white, 0.1 - i * 0.025);
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.arc(cx0, cy0, 66 + i * 16, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    const glowG = ctx.createRadialGradient(cx0, cy0, 0, cx0, cy0, 70);
+    glowG.addColorStop(0, rgba(accent, 0.35));
+    glowG.addColorStop(1, rgba(accent, 0));
+    ctx.fillStyle = glowG;
+    ctx.fillRect(cx0 - 80, cy0 - 80, 160, 160);
+    const sc = 4.4;
+    ctx.save();
+    ctx.translate(cx0 - 12 * sc, cy0 - 12 * sc);
+    ctx.scale(sc, sc);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.shadowColor = rgba(accent, 0.9);
+    ctx.shadowBlur = 14 * k;
+    const ig = ctx.createLinearGradient(0, 0, 24, 24);
+    ig.addColorStop(0, rgba(n0, 1));
+    ig.addColorStop(1, rgba(n1, 1));
+    ctx.strokeStyle = ig;
+    ctx.lineWidth = 1.15;
+    for (const d of card.icon || []) ctx.stroke(new Path2D(d));
+    ctx.restore();
+    // numeral, small, top right
+    const sm = sizeForCap(ctx, 300, family, 13);
+    ctx.font = fontStr(300, sm, family);
+    ctx.textAlign = "right";
+    ctx.fillStyle = rgba(n1, 0.95);
+    ctx.fillText(value + (card.unit || ""), 239, 39);
+    ctx.textAlign = "left";
+    return;
   }
 
   ctx.save();
