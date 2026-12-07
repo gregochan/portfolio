@@ -482,7 +482,20 @@
   height: 720px;
   position: relative;
 }
-.process .stage > div {
+.process .stage {
+  perspective: 1600px;
+}
+/* the whole ring leans toward the pointer; the stage colour matches the section, so only the cards appear to move */
+.process .stage-tilt {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -8px), 0);
+  will-change: transform;
+  /* soft top and bottom, so the canvas edge never shows through the glow while tilted */
+  -webkit-mask-image: linear-gradient(transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(transparent, #000 5%, #000 95%, transparent);
+}
+.process .stage-tilt > div {
   position: absolute !important;
   inset: 0;
 }

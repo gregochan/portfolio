@@ -16,22 +16,21 @@ const FS = `#version 300 es
 precision highp float;
 out vec4 o;
 uniform sampler2D uText; uniform vec2 uRes; uniform vec2 uMouse;
-uniform float uTime; uniform vec2 uA; uniform vec2 uAxis; uniform float uAmt; uniform float uR; uniform float uDpr; uniform float uBevel; uniform float uK;
+uniform float uTime; uniform vec2 uA; uniform vec2 uAxis; uniform vec3 uE; uniform float uR; uniform float uDpr; uniform float uBevel; uniform float uK;
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ink(vec2 px){ return texture(uText, px / uRes).r; }
 
-// glass drop: a circle at rest. Moving, it stretches along its velocity (keeping its area) and the
-// trailing side drags out further, like a drop pulled through water. uAmt < 0 squashes it as it springs back.
+// glass drop: a circle at rest, shaped by three soft jelly modes measured from its direction of travel (uAxis):
+// uE.x drags the trailing side out and flattens the front, uE.y stretches (or, below zero, squashes) along
+// the axis, uE.z is a three-lobed wobble that rolls around the rim after a knock
 float sdBlob(vec2 x){
   vec2 p = x - uA;
-  float u = dot(p, uAxis);
-  float w = dot(p, vec2(-uAxis.y, uAxis.x));
-  float s = 1. + uAmt;
-  float drag = max(uAmt, 0.) * .9 * (1. - smoothstep(-uR, 0., u));
-  float su = s * (1. + drag);
-  vec2 q = vec2(u / su, w * sqrt(s));
-  return (length(q) - uR) * min(su, 1. / sqrt(s));
+  float l = length(p) + 1e-4;
+  float c = dot(p, uAxis) / l;
+  float a = atan(dot(p, vec2(-uAxis.y, uAxis.x)), dot(p, uAxis));
+  float r = uR * (1. - uE.x * c + uE.y * (2. * c * c - 1.) + uE.z * cos(3. * a + uTime * 2.2));
+  return (l - r) * .8;
 }
 
 // airy colour field: three large, slow blobs on paper, one drawn toward the glass, over a faint dot grid
@@ -71,7 +70,7 @@ void main(){
     float t = clamp(-d / bevel, 0., 1.);
     float bend = pow(1. - t, 2.2);
     vec2 base = uA + (px - uA) * .86;
-    float k = uK * uDpr * bend * (1. + 1.6 * abs(uAmt));
+    float k = uK * uDpr * bend * (1. + 1.8 * (uE.x + abs(uE.y) + abs(uE.z)));
     col = vec3(scene(base - n * k * 0.8).r, scene(base - n * k).g, scene(base - n * k * 1.25).b);
     col = mix(col, vec3(1.), .015 + .05 * bend);
     float rim = 1. - smoothstep(0., 2.2 * uDpr, -d);
@@ -133,7 +132,7 @@ export function HeroGlass({ name, children }: { name: string; children?: React.R
       time: gl.getUniformLocation(pr, "uTime"),
       a: gl.getUniformLocation(pr, "uA"),
       axis: gl.getUniformLocation(pr, "uAxis"),
-      amt: gl.getUniformLocation(pr, "uAmt"),
+      e: gl.getUniformLocation(pr, "uE"),
       r: gl.getUniformLocation(pr, "uR"),
       dpr: gl.getUniformLocation(pr, "uDpr"),
       bevel: gl.getUniformLocation(pr, "uBevel"),
@@ -188,33 +187,103 @@ export function HeroGlass({ name, children }: { name: string; children?: React.R
       gl.viewport(0, 0, w, h);
     };
 
-    // glass position in 0..1, GL y-up. It eases toward a target: the pointer, or a slow drift.
-    const home = () => (mobile ? [0.62, 0.3] : [0.58, 0.24]);
+    // Physics in CSS px, y down. The drop is a mass on a soft spring toward its goal (the pointer, or a slow
+    // drift), so it lags and overshoots. The hero's edges are walls it bounces off, squashing as it hits.
+    const size = () => [canvas.clientWidth, canvas.clientHeight];
+    const home = () => {
+      const [W, H] = size();
+      return mobile ? [W * 0.62, H * 0.7] : [W * 0.58, H * 0.76];
+    };
     let pos = home();
-    // jelly: a strain vector springs toward the velocity, underdamped, so the drop overshoots and wobbles
-    let strain = [0, 0];
-    let strainV = [0, 0];
+    let vel = [0, 0];
     let axis = [1, 0];
+    // jelly modes [drag, stretch, wobble] and their velocities
+    const e = [0, 0, 0];
+    const ev = [0, 0, 0];
+    // direction toward the wall it is touching, so the squashed side stays against the wall
+    let contact = [0, 0];
     let lastT = performance.now();
     let target: number[] | null = null;
     let lastPointer = -Infinity;
 
     const drift = (t: number) => {
       const [hx, hy] = home();
+      const [W, H] = size();
       return mobile
-        ? [hx + 0.2 * Math.sin(t * 0.37), hy + 0.06 * Math.sin(t * 0.53 + 1)]
-        : [hx + 0.16 * Math.sin(t * 0.23), hy + 0.05 * Math.sin(t * 0.31 + 1)];
+        ? [hx + W * 0.2 * Math.sin(t * 0.37), hy + H * 0.06 * Math.sin(t * 0.53 + 1)]
+        : [hx + W * 0.16 * Math.sin(t * 0.23), hy + H * 0.05 * Math.sin(t * 0.31 + 1)];
     };
 
+    const host = canvas.parentElement!;
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return; // touch scrolls; the glass drifts on its own there
       const r = canvas.getBoundingClientRect();
-      target = [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height];
+      target = [e.clientX - r.left, e.clientY - r.top];
       lastPointer = performance.now();
       kick();
     };
     const onLeave = () => {
       target = null;
+    };
+
+    const step = (goal: number[], dt: number, R: number) => {
+      const [W, H] = size();
+      const Kp = 60, Cp = 10.5;
+      vel = [vel[0] + (Kp * (goal[0] - pos[0]) - Cp * vel[0]) * dt, vel[1] + (Kp * (goal[1] - pos[1]) - Cp * vel[1]) * dt];
+      pos = [pos[0] + vel[0] * dt, pos[1] + vel[1] * dt];
+      // walls, a few px inside the hero
+      const m = 6;
+      // the leading edge reaches a little further while the drop is stretched
+      const reach = R * (1 + Math.max(0, e[1] - e[0]));
+      const lo = [m + reach, m + reach];
+      const hi = [W - m - reach, H - m - reach];
+      let press = 0;
+      let touching = false;
+      for (let i = 0; i < 2; i++) {
+        const n = i === 0 ? [1, 0] : [0, 1];
+        for (const side of [-1, 1]) {
+          const out = side < 0 ? lo[i] - pos[i] : pos[i] - hi[i];
+          // how hard the pointer keeps pushing past this wall
+          const push = side < 0 ? lo[i] - goal[i] : goal[i] - hi[i];
+          if (push > 0) {
+            press = Math.max(press, Math.min(1, push / (R * 2)));
+            axis = [n[0], n[1]];
+          }
+          if (out > -1) {
+            touching = true;
+            contact = [n[0] * side, n[1] * side];
+          }
+          if (out > 0) {
+            pos[i] = side < 0 ? lo[i] : hi[i];
+            const into = vel[i] * side;
+            if (into > 0) {
+              vel[i] = -vel[i] * 0.5;
+              axis = [n[0], n[1]];
+              // the knock squashes it flat against the wall and sets it wobbling
+              ev[1] -= Math.min(into, 2500) * 0.0011;
+              ev[2] += Math.min(into, 2500) * 0.0004 * (Math.random() < 0.5 ? -1 : 1);
+            }
+          }
+        }
+      }
+      if (!touching) contact = [contact[0] * 0.9, contact[1] * 0.9];
+      const sp = Math.hypot(vel[0], vel[1]);
+      if (sp > 40 && press === 0) {
+        const f = Math.min(1, sp / 700) * 0.35;
+        axis = [axis[0] + (vel[0] / sp - axis[0]) * f, axis[1] + (vel[1] / sp - axis[1]) * f];
+        const al = Math.hypot(axis[0], axis[1]) || 1;
+        axis = [axis[0] / al, axis[1] / al];
+      }
+      const k = mobile ? 1.5 : 1;
+      const goals = [Math.min(0.32, sp * 0.00022 * k), Math.min(0.42, sp * 0.00026 * k) - press * 0.12, 0];
+      // soft, underdamped springs: the shape lags its target and wobbles before settling
+      const Km = [70, 95, 120], Cm = [7, 5.5, 4];
+      for (let j = 0; j < 3; j++) {
+        ev[j] += (Km[j] * (goals[j] - e[j]) - Cm[j] * ev[j]) * dt;
+        e[j] += ev[j] * dt;
+      }
+      e[1] = Math.max(-0.2, Math.min(0.5, e[1]));
+      e[2] = Math.max(-0.12, Math.min(0.12, e[2]));
     };
 
     const t0 = performance.now();
@@ -225,38 +294,28 @@ export function HeroGlass({ name, children }: { name: string; children?: React.R
       const t = frozen ? 1.3 : (now - t0) / 1000;
       const idle = !target || now - lastPointer > 4000;
       const goal = reduced || frozen ? home() : idle ? drift(t) : target!;
-      const ease = idle ? 0.03 : 0.16;
-      const prev = pos;
-      pos = [pos[0] + (goal[0] - pos[0]) * ease, pos[1] + (goal[1] - pos[1]) * ease];
-      if (reduced || frozen) pos = goal;
-      const R = (mobile ? 64 : 118) * dpr;
+      const R = mobile ? 64 : 118;
       const dt = Math.min(Math.max((now - lastT) / 1000, 1 / 240), 1 / 30);
       lastT = now;
-      // velocity in CSS px per second
-      const vel = [((pos[0] - prev[0]) * canvas.width) / dpr / dt, ((pos[1] - prev[1]) * canvas.height) / dpr / dt];
-      const K = 170, C = 9;
-      strainV = [strainV[0] + (K * (vel[0] - strain[0]) - C * strainV[0]) * dt, strainV[1] + (K * (vel[1] - strain[1]) - C * strainV[1]) * dt];
-      strain = [strain[0] + strainV[0] * dt, strain[1] + strainV[1] * dt];
-      const sl = Math.hypot(strain[0], strain[1]);
-      // the axis turns toward the motion only while moving, so the spring-back squashes along the same line
-      const vl = Math.hypot(vel[0], vel[1]);
-      if (vl > 60) {
-        const f = Math.min(1, vl / 900);
-        axis = [axis[0] + (vel[0] / vl - axis[0]) * f, axis[1] + (vel[1] / vl - axis[1]) * f];
-        const al = Math.hypot(axis[0], axis[1]) || 1;
-        axis = [axis[0] / al, axis[1] / al];
+      if (reduced || frozen) {
+        pos = home();
+        e.fill(0);
+      } else {
+        step(goal, dt / 2, R);
+        step(goal, dt / 2, R);
       }
-      let amt = sl < 1e-3 ? 0 : (strain[0] * axis[0] + strain[1] * axis[1]) * (mobile ? 2.2e-4 : 1.5e-4);
-      amt = Math.max(-0.28, Math.min(0.75, amt));
-      if (reduced || frozen) amt = 0;
+      const [W, H] = size();
       gl.uniform1i(U.text, 0);
       gl.uniform2f(U.res, canvas.width, canvas.height);
-      gl.uniform2f(U.mouse, pos[0], pos[1]);
+      gl.uniform2f(U.mouse, pos[0] / W, 1 - pos[1] / H);
       gl.uniform1f(U.time, reduced ? 1.3 : t);
-      gl.uniform2f(U.a, pos[0] * canvas.width, pos[1] * canvas.height);
-      gl.uniform2f(U.axis, axis[0], axis[1]);
-      gl.uniform1f(U.amt, amt);
-      gl.uniform1f(U.r, R);
+      // squashed against a wall, the centre shifts toward it so the flattened side stays in contact
+      const sq = Math.max(0, -e[1]) * R;
+      const cx = pos[0] + contact[0] * sq, cy = pos[1] + contact[1] * sq;
+      gl.uniform2f(U.a, cx * dpr, (H - cy) * dpr);
+      gl.uniform2f(U.axis, axis[0], -axis[1]);
+      gl.uniform3f(U.e, e[0], e[1], e[2]);
+      gl.uniform1f(U.r, R * dpr);
       gl.uniform1f(U.dpr, dpr);
       gl.uniform1f(U.bevel, mobile ? 30 : 56);
       gl.uniform1f(U.k, mobile ? 18 : 42);
@@ -279,8 +338,8 @@ export function HeroGlass({ name, children }: { name: string; children?: React.R
     io.observe(canvas);
     const onVis = () => !document.hidden && kick();
     document.addEventListener("visibilitychange", onVis);
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.documentElement.addEventListener("pointerleave", onLeave);
+    host.addEventListener("pointermove", onMove, { passive: true });
+    host.addEventListener("pointerleave", onLeave);
 
     let disposed = false;
     Promise.all([document.fonts.load(`400 100px ${FONT}`), document.fonts.ready]).then(() => {
@@ -297,8 +356,8 @@ export function HeroGlass({ name, children }: { name: string; children?: React.R
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
-      window.removeEventListener("pointermove", onMove);
-      document.documentElement.removeEventListener("pointerleave", onLeave);
+      host.removeEventListener("pointermove", onMove);
+      host.removeEventListener("pointerleave", onLeave);
       gl.deleteTexture(tex);
       gl.deleteBuffer(buf);
       gl.deleteProgram(pr);

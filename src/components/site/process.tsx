@@ -4,6 +4,7 @@ import * as React from "react";
 import { WarpCarousel } from "@/components/ui/warp-carousel";
 import { PROCESS_CARDS } from "./process-cards";
 import { phases } from "@/config/portfolio";
+import { useTilt } from "./use-tilt";
 
 const FONT = '"Google Sans Flex", "Helvetica Neue", Arial, sans-serif';
 
@@ -15,6 +16,7 @@ export function Process() {
     if (new URLSearchParams(window.location.search).has("still")) setStill(0.2);
   }, []);
   const phase = phases[index];
+  const tilt = useTilt();
 
   return (
     <section className="process" aria-label="Process">
@@ -37,6 +39,7 @@ export function Process() {
           </div>
         </div>
         <div className="stage">
+          <div className="stage-tilt" ref={tilt}>
           <WarpCarousel
             cards={PROCESS_CARDS}
             index={index}
@@ -49,6 +52,7 @@ export function Process() {
             ariaLabel="How I work, in four phases"
             style={{ minHeight: 420 }}
           />
+          </div>
         </div>
       </div>
     </section>
