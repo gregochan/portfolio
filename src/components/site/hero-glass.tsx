@@ -4,7 +4,7 @@ import * as React from "react";
 
 /*
  * Hero: the name set in Instrument Serif, drawn into a texture, under a slow colour field.
- * A liquid-glass blob follows the pointer (or drifts by itself on touch screens) and
+ * A liquid-glass drop follows the pointer (or drifts by itself on touch screens) and
  * refracts both, with per-channel dispersion at its bevelled rim.
  */
 
@@ -16,23 +16,22 @@ const FS = `#version 300 es
 precision highp float;
 out vec4 o;
 uniform sampler2D uText; uniform vec2 uRes; uniform vec2 uMouse;
-uniform float uTime; uniform vec2 uA; uniform vec2 uB; uniform float uR; uniform float uDpr; uniform float uBevel; uniform float uK;
+uniform float uTime; uniform vec2 uA; uniform vec2 uAxis; uniform float uAmt; uniform float uR; uniform float uDpr; uniform float uBevel; uniform float uK;
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ink(vec2 px){ return texture(uText, px / uRes).r; }
-float smin(float a, float b, float k){ float h = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
 
-// liquid blob: a wobbling head, a tail that lags behind the pointer, and a droplet that orbits in and out
+// glass drop: a circle at rest. Moving, it stretches along its velocity (keeping its area) and the
+// trailing side drags out further, like a drop pulled through water. uAmt < 0 squashes it as it springs back.
 float sdBlob(vec2 x){
   vec2 p = x - uA;
-  float a = atan(p.y, p.x);
-  float t = uTime;
-  float wob = 1. + .07 * sin(3. * a + t * 1.1) + .05 * sin(5. * a - t * 1.7) + .03 * sin(2. * a + t * .6);
-  float d = length(p) - uR * wob;
-  d = smin(d, length(x - uB) - uR * .62, uR * .55);
-  vec2 s = uA + uR * vec2(1.25 * cos(t * .7), 1.05 * sin(t * .9 + 1.));
-  d = smin(d, length(x - s) - uR * (.26 + .06 * sin(t * 1.3)), uR * .42);
-  return d;
+  float u = dot(p, uAxis);
+  float w = dot(p, vec2(-uAxis.y, uAxis.x));
+  float s = 1. + uAmt;
+  float drag = max(uAmt, 0.) * .9 * (1. - smoothstep(-uR, 0., u));
+  float su = s * (1. + drag);
+  vec2 q = vec2(u / su, w * sqrt(s));
+  return (length(q) - uR) * min(su, 1. / sqrt(s));
 }
 
 // airy colour field: three large, slow blobs on paper, one drawn toward the glass, over a faint dot grid
@@ -72,7 +71,7 @@ void main(){
     float t = clamp(-d / bevel, 0., 1.);
     float bend = pow(1. - t, 2.2);
     vec2 base = uA + (px - uA) * .86;
-    float k = uK * uDpr * bend;
+    float k = uK * uDpr * bend * (1. + 1.6 * abs(uAmt));
     col = vec3(scene(base - n * k * 0.8).r, scene(base - n * k).g, scene(base - n * k * 1.25).b);
     col = mix(col, vec3(1.), .015 + .05 * bend);
     float rim = 1. - smoothstep(0., 2.2 * uDpr, -d);
@@ -133,7 +132,8 @@ export function HeroGlass({ name, children }: { name: string; children?: React.R
       mouse: gl.getUniformLocation(pr, "uMouse"),
       time: gl.getUniformLocation(pr, "uTime"),
       a: gl.getUniformLocation(pr, "uA"),
-      b: gl.getUniformLocation(pr, "uB"),
+      axis: gl.getUniformLocation(pr, "uAxis"),
+      amt: gl.getUniformLocation(pr, "uAmt"),
       r: gl.getUniformLocation(pr, "uR"),
       dpr: gl.getUniformLocation(pr, "uDpr"),
       bevel: gl.getUniformLocation(pr, "uBevel"),
@@ -191,8 +191,11 @@ export function HeroGlass({ name, children }: { name: string; children?: React.R
     // glass position in 0..1, GL y-up. It eases toward a target: the pointer, or a slow drift.
     const home = () => (mobile ? [0.62, 0.3] : [0.58, 0.24]);
     let pos = home();
-    let tail = home();
-    let tv = [0, 0];
+    // jelly: a strain vector springs toward the velocity, underdamped, so the drop overshoots and wobbles
+    let strain = [0, 0];
+    let strainV = [0, 0];
+    let axis = [1, 0];
+    let lastT = performance.now();
     let target: number[] | null = null;
     let lastPointer = -Infinity;
 
@@ -222,25 +225,37 @@ export function HeroGlass({ name, children }: { name: string; children?: React.R
       const t = frozen ? 1.3 : (now - t0) / 1000;
       const idle = !target || now - lastPointer > 4000;
       const goal = reduced || frozen ? home() : idle ? drift(t) : target!;
-      const ease = idle ? 0.03 : 0.12;
+      const ease = idle ? 0.03 : 0.16;
+      const prev = pos;
       pos = [pos[0] + (goal[0] - pos[0]) * ease, pos[1] + (goal[1] - pos[1]) * ease];
       if (reduced || frozen) pos = goal;
-      // the tail chases the head on a soft spring, so quick moves stretch the blob into a drop
-      const asp = canvas.width / canvas.height;
-      tv = [(tv[0] + (pos[0] - tail[0]) * 0.06) * 0.82, (tv[1] + (pos[1] - tail[1]) * 0.06) * 0.82];
-      tail = [tail[0] + tv[0], tail[1] + tv[1]];
-      if (reduced || frozen) tail = [pos[0] - 0.035, pos[1] - 0.03 * asp];
       const R = (mobile ? 64 : 118) * dpr;
-      // keep the tail attached: at most 1.3 radii from the head
-      let dx = (tail[0] - pos[0]) * canvas.width, dy = (tail[1] - pos[1]) * canvas.height;
-      const dl = Math.hypot(dx, dy), mx = R * 1.3;
-      if (dl > mx) { dx *= mx / dl; dy *= mx / dl; tail = [pos[0] + dx / canvas.width, pos[1] + dy / canvas.height]; }
+      const dt = Math.min(Math.max((now - lastT) / 1000, 1 / 240), 1 / 30);
+      lastT = now;
+      // velocity in CSS px per second
+      const vel = [((pos[0] - prev[0]) * canvas.width) / dpr / dt, ((pos[1] - prev[1]) * canvas.height) / dpr / dt];
+      const K = 170, C = 9;
+      strainV = [strainV[0] + (K * (vel[0] - strain[0]) - C * strainV[0]) * dt, strainV[1] + (K * (vel[1] - strain[1]) - C * strainV[1]) * dt];
+      strain = [strain[0] + strainV[0] * dt, strain[1] + strainV[1] * dt];
+      const sl = Math.hypot(strain[0], strain[1]);
+      // the axis turns toward the motion only while moving, so the spring-back squashes along the same line
+      const vl = Math.hypot(vel[0], vel[1]);
+      if (vl > 60) {
+        const f = Math.min(1, vl / 900);
+        axis = [axis[0] + (vel[0] / vl - axis[0]) * f, axis[1] + (vel[1] / vl - axis[1]) * f];
+        const al = Math.hypot(axis[0], axis[1]) || 1;
+        axis = [axis[0] / al, axis[1] / al];
+      }
+      let amt = sl < 1e-3 ? 0 : (strain[0] * axis[0] + strain[1] * axis[1]) * (mobile ? 2.2e-4 : 1.5e-4);
+      amt = Math.max(-0.28, Math.min(0.75, amt));
+      if (reduced || frozen) amt = 0;
       gl.uniform1i(U.text, 0);
       gl.uniform2f(U.res, canvas.width, canvas.height);
       gl.uniform2f(U.mouse, pos[0], pos[1]);
       gl.uniform1f(U.time, reduced ? 1.3 : t);
       gl.uniform2f(U.a, pos[0] * canvas.width, pos[1] * canvas.height);
-      gl.uniform2f(U.b, tail[0] * canvas.width, tail[1] * canvas.height);
+      gl.uniform2f(U.axis, axis[0], axis[1]);
+      gl.uniform1f(U.amt, amt);
       gl.uniform1f(U.r, R);
       gl.uniform1f(U.dpr, dpr);
       gl.uniform1f(U.bevel, mobile ? 30 : 56);
