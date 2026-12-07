@@ -44,7 +44,7 @@ export default function AdminPage() {
     }
 
     return (
-        <div className="min-h-screen bg-[#0a0a0a] text-[#f4f4f4] p-6 md:p-12 flex flex-col items-center">
+        <div className="legacy min-h-screen bg-[#0a0a0a] text-[#f4f4f4] p-6 md:p-12 flex flex-col items-center">
             <header className="mb-12 text-center w-full max-w-3xl">
                 <h1 className="google-flex-title text-4xl text-[#eeff05] mb-4">secret/admin</h1>
                 <p className="text-sm text-[#888]">

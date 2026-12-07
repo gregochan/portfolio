@@ -32,6 +32,8 @@ export interface WarpCard {
   labels?: string[];
   /** For detail "icon": SVG path data on a 24 by 24 grid (lucide-style strokes), drawn large in the card's centre. The numeral moves to the top right. */
   icon?: string[];
+  /** For detail "icon": an image URL (a 3D render on black) drawn in the card's centre with screen blending, in place of the stroked icon once loaded. */
+  image?: string;
 }
 
 export interface WarpCarouselProps {
@@ -65,6 +67,23 @@ export interface WarpCarouselProps {
   className?: string;
   /** Extra style on the outer element. The root fills its container (width and height 100%), falls back to a 5 / 4 aspect ratio when the container has no height, and is never shorter than 420 px. */
   style?: React.CSSProperties;
+}
+
+const IMAGE_CACHE = new Map<string, HTMLImageElement>();
+
+/** Loaded image for a card, or null while it loads; `onLoad` fires once when a new image finishes. */
+function cardImage(src: string | undefined, onLoad?: () => void): HTMLImageElement | null {
+  if (!src || typeof Image === "undefined") return null;
+  let img = IMAGE_CACHE.get(src);
+  if (!img) {
+    img = new Image();
+    img.decoding = "async";
+    img.src = src;
+    IMAGE_CACHE.set(src, img);
+  }
+  if (img.complete && img.naturalWidth > 0) return img;
+  if (onLoad) img.addEventListener("load", onLoad, { once: true });
+  return null;
 }
 
 const DEFAULT_FONT =
@@ -388,7 +407,7 @@ function sizeForCap(ctx: CanvasRenderingContext2D, weight: number, family: strin
   return (cap / asc) * 100;
 }
 
-function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
+function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string, onImage?: () => void) {
   const w = cv.width;
   const h = cv.height;
   const ctx = cv.getContext("2d");
@@ -556,7 +575,16 @@ function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
     glowG.addColorStop(1, rgba(accent, 0));
     ctx.fillStyle = glowG;
     ctx.fillRect(cx0 - 80, cy0 - 80, 160, 160);
+    const img = cardImage(card.image, onImage);
+    if (img) {
+      const sz = 168;
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.drawImage(img, cx0 - sz / 2, cy0 - sz / 2 + 4, sz, sz);
+      ctx.restore();
+    }
     const sc = 4.4;
+    if (!img) {
     ctx.save();
     ctx.translate(cx0 - 12 * sc, cy0 - 12 * sc);
     ctx.scale(sc, sc);
@@ -571,6 +599,7 @@ function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
     ctx.lineWidth = 1.15;
     for (const d of card.icon || []) ctx.stroke(new Path2D(d));
     ctx.restore();
+    }
     // numeral, small, top right
     const sm = sizeForCap(ctx, 300, family, 13);
     ctx.font = fontStr(300, sm, family);
@@ -1149,7 +1178,12 @@ export function WarpCarousel({
         const cv = document.createElement("canvas");
         cv.width = w;
         cv.height = Math.round((w * CH) / CW);
-        paintCard(cv, card, font);
+        paintCard(cv, card, font, () => {
+          if (disposed) return;
+          texW = 0;
+          resize();
+          draw(performance.now() / 1000);
+        });
         return cv;
       });
       texW = w;

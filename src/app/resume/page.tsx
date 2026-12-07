@@ -17,7 +17,7 @@ export default function ResumePage() {
     }, []);
 
     return (
-        <main className="min-h-screen bg-[#0a0a0a] text-[#f4f4f4] flex flex-col font-sans">
+        <main className="legacy min-h-screen bg-[#0a0a0a] text-[#f4f4f4] flex flex-col font-sans">
             <style dangerouslySetInnerHTML={{
                 __html: `
                 @media print {

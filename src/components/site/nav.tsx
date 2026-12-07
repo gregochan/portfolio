@@ -1,0 +1,82 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { site } from "@/config/portfolio";
+
+const LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Work", href: "/work" },
+  { label: "Services", href: "/#services" },
+  { label: "About", href: "/#about" },
+  { label: "Résumé", href: site.resume },
+  { label: "Contact", href: "#contact" },
+];
+
+export function Nav() {
+  const path = usePathname();
+  const [open, setOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  const current = (href: string) => (href === path ? "page" : undefined);
+
+  return (
+    <>
+      <nav className="nav" aria-label="Main">
+        <Link href="/" className="logo serif">
+          {site.name}
+        </Link>
+        <div className="links">
+          {LINKS.map((l, i) => (
+            <React.Fragment key={l.label}>
+              <Link href={l.href} aria-current={current(l.href)}>
+                {l.label}
+              </Link>
+              {i < LINKS.length - 1 ? ", " : ""}
+            </React.Fragment>
+          ))}
+        </div>
+        <button className="menu-btn" aria-expanded={open} aria-controls="menu-sheet" onClick={() => setOpen(true)}>
+          Menu
+        </button>
+      </nav>
+      {open && (
+        <div className="menu-sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="top">
+            <span className="serif" style={{ fontSize: 22 }}>
+              {site.name}
+            </span>
+            <button className="menu-btn" style={{ display: "inline" }} onClick={() => setOpen(false)} autoFocus>
+              Close
+            </button>
+          </div>
+          <ul>
+            {LINKS.map((l) => (
+              <li key={l.label}>
+                <Link href={l.href} onClick={() => setOpen(false)} aria-current={current(l.href)}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="foot small">
+            <a className="u" href={`mailto:${site.email}`}>
+              {site.email}
+            </a>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

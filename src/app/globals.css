@@ -32,6 +32,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 
+  --font-serif: "Instrument Serif", Georgia, serif;
   --font-sans: "Google Sans Flex", "Helvetica", "Arial", sans-serif;
   --font-mono: var(--font-jetbrains), monospace;
 }
@@ -73,12 +74,8 @@
 
     --radius: 0;
   }
-
-  body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
-  }
 }
+
 
 * {
   border-color: hsl(var(--border));
@@ -88,12 +85,13 @@ body {
   font-family: var(--font-sans);
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+/* Old dark pages (résumé, admin) keep their original type treatment. */
+.legacy h1,
+.legacy h2,
+.legacy h3,
+.legacy h4,
+.legacy h5,
+.legacy h6 {
   font-family: var(--font-sans);
   text-transform: uppercase;
   letter-spacing: -0.02em;
@@ -101,10 +99,10 @@ h6 {
   font-variation-settings: "wdth" 151;
 }
 
-p,
-span,
-div,
-a {
+.legacy p,
+.legacy span,
+.legacy div,
+.legacy a {
   font-family: var(--font-sans);
   font-weight: 200;
   font-variation-settings: "wdth" 100;
