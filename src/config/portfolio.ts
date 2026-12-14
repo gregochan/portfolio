@@ -240,9 +240,9 @@ export const faqs = [
 
 /** About page. Facts come from the résumé; edit freely. */
 export const about = {
-  lede: "I make brands, and the websites they live on.",
+  lede: "I design things you look at, click on and walk through.",
   intro: [
-    "Graphic and brand designer who also writes code. That mix is the whole point: the identity, the website and the tools behind it come from one head, so nothing gets lost between vendors.",
+    "Brands, websites, spaces and interactive installations. I'm a designer who also writes code, so an idea can go from a sketch to a screen, a wall or a room without being handed off along the way.",
     "Trained at ArtCenter in Pasadena. Worked out of Hong Kong, now Vancouver, for clients anywhere.",
   ],
   clients: [
@@ -259,7 +259,7 @@ export const about = {
     { value: "1,000+", label: "People using AI tools I've built" },
     { value: "3", label: "Languages: English, Cantonese, Mandarin" },
   ],
-  does: ["Brand identity", "Websites", "SEO / GEO", "Custom tools", "Campaigns", "Motion & 3D", "Environmental graphics"],
+  does: ["Brand identity", "Websites", "SEO / GEO", "Custom tools", "Campaigns", "Motion & 3D", "Environmental graphics", "Interactive installations"],
 };
 
 /** Options on the contact form. */

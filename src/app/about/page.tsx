@@ -57,7 +57,7 @@ export default function AboutPage() {
       </section>
 
       <section className="about-cta site-grid">
-        <p className="about-cta-line">Got a brand that has outgrown its website, or the other way round?</p>
+        <p className="about-cta-line">Got something that should look as good as it works? Let’s talk.</p>
         <div className="cv-links">
           <Link className="btn-acid" href="/contact">
             Work with me <span aria-hidden="true">→</span>
