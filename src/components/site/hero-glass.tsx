@@ -21,16 +21,16 @@ uniform float uTime; uniform vec2 uA; uniform vec2 uAxis; uniform vec3 uE; unifo
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ink(vec2 px){ return texture(uText, px / uRes).r; }
 
-// glass drop: a circle at rest, shaped by three soft jelly modes measured from its direction of travel (uAxis):
-// uE.x drags the trailing side out and flattens the front, uE.y stretches (or, below zero, squashes) along
-// the axis, uE.z is a three-lobed wobble that rolls around the rim after a knock
+// glass drop: a circle at rest. uE.y stretches it along its direction of travel (uAxis) while keeping its
+// area, or squashes it below zero; uE.x lets the trailing half drag out a little further. Always a smooth oval.
 float sdBlob(vec2 x){
   vec2 p = x - uA;
-  float l = length(p) + 1e-4;
-  float c = dot(p, uAxis) / l;
-  float a = atan(dot(p, vec2(-uAxis.y, uAxis.x)), dot(p, uAxis));
-  float r = uR * (1. - uE.x * c + uE.y * (2. * c * c - 1.) + uE.z * cos(3. * a + uTime * 2.2));
-  return (l - r) * .8;
+  float u = dot(p, uAxis);
+  float w = dot(p, vec2(-uAxis.y, uAxis.x));
+  float s = 1. + uE.y;
+  float su = s * (1. + uE.x * (1. - smoothstep(-uR, uR * .2, u)));
+  vec2 q = vec2(u / su, w * sqrt(s));
+  return (length(q) - uR) * min(su, 1. / sqrt(s));
 }
 
 // airy colour field: three large, slow blobs on paper, one drawn toward the glass, over a faint dot grid
@@ -68,11 +68,12 @@ void main(){
   if (d < 0.) {
     float bevel = uBevel * uDpr;
     float t = clamp(-d / bevel, 0., 1.);
-    float bend = pow(1. - t, 2.2);
-    vec2 base = uA + (px - uA) * .86;
-    float k = uK * uDpr * bend * (1. + 1.8 * (uE.x + abs(uE.y) + abs(uE.z)));
+    // a glass dome: flat and clear in the middle, the surface curving away only near the rim
+    float bend = pow(1. - t, 3.);
+    vec2 base = uA + (px - uA) * .9;
+    float k = uK * uDpr * bend * (1. + .8 * (uE.x + abs(uE.y)));
     col = vec3(scene(base - n * k * 0.8).r, scene(base - n * k).g, scene(base - n * k * 1.25).b);
-    col = mix(col, vec3(1.), .015 + .05 * bend);
+    col = mix(col, vec3(1.), .01 + .04 * bend);
     float rim = 1. - smoothstep(0., 2.2 * uDpr, -d);
     float lit = clamp(dot(n, normalize(vec2(-.6, .8))), 0., 1.);
     col += rim * (.55 * lit + .18);
@@ -260,8 +261,7 @@ export function HeroGlass({ name, children }: { name: string; children?: React.R
               vel[i] = -vel[i] * 0.5;
               axis = [n[0], n[1]];
               // the knock squashes it flat against the wall and sets it wobbling
-              ev[1] -= Math.min(into, 2500) * 0.0011;
-              ev[2] += Math.min(into, 2500) * 0.0004 * (Math.random() < 0.5 ? -1 : 1);
+              ev[1] -= Math.min(into, 2500) * 0.0008;
             }
           }
         }
@@ -275,15 +275,15 @@ export function HeroGlass({ name, children }: { name: string; children?: React.R
         axis = [axis[0] / al, axis[1] / al];
       }
       const k = mobile ? 1.5 : 1;
-      const goals = [Math.min(0.32, sp * 0.00022 * k), Math.min(0.42, sp * 0.00026 * k) - press * 0.12, 0];
+      const goals = [Math.min(0.18, sp * 0.00012 * k), Math.min(0.3, sp * 0.0002 * k) - press * 0.1, 0];
       // soft, underdamped springs: the shape lags its target and wobbles before settling
-      const Km = [70, 95, 120], Cm = [7, 5.5, 4];
+      const Km = [80, 110, 120], Cm = [9, 7.5, 4];
       for (let j = 0; j < 3; j++) {
         ev[j] += (Km[j] * (goals[j] - e[j]) - Cm[j] * ev[j]) * dt;
         e[j] += ev[j] * dt;
       }
-      e[1] = Math.max(-0.2, Math.min(0.5, e[1]));
-      e[2] = Math.max(-0.12, Math.min(0.12, e[2]));
+      e[1] = Math.max(-0.18, Math.min(0.34, e[1]));
+      e[2] = 0;
     };
 
     const t0 = performance.now();
@@ -317,8 +317,8 @@ export function HeroGlass({ name, children }: { name: string; children?: React.R
       gl.uniform3f(U.e, e[0], e[1], e[2]);
       gl.uniform1f(U.r, R * dpr);
       gl.uniform1f(U.dpr, dpr);
-      gl.uniform1f(U.bevel, mobile ? 30 : 56);
-      gl.uniform1f(U.k, mobile ? 18 : 42);
+      gl.uniform1f(U.bevel, mobile ? 18 : 30);
+      gl.uniform1f(U.k, mobile ? 16 : 30);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!reduced && !frozen && visible && !document.hidden) raf = requestAnimationFrame(render);
     };

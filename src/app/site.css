@@ -75,16 +75,26 @@
 }
 
 /* ---------------- NAV ---------------- */
+/* sticky glass bar: floats over the page, frosting and brightening whatever scrolls under it */
 .nav {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  position: fixed;
+  top: 12px;
+  left: calc(var(--m) - 14px);
+  right: calc(var(--m) - 14px);
   z-index: 20;
-  padding: 22px var(--m);
+  padding: 10px 14px;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  border-radius: 16px;
+  background: rgba(250, 250, 247, 0.42);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(10, 10, 10, 0.05),
+    0 8px 30px -12px rgba(10, 10, 10, 0.22);
 }
 .nav .logo {
   font-size: 26px;
@@ -523,6 +533,11 @@
   grid-column: 6 / 13;
   grid-row: 1 / 3;
 }
+/* the heading and the first service title share one baseline */
+.services h2,
+.svc {
+  align-self: baseline;
+}
 .svc .srow {
   display: grid;
   grid-template-columns: 1fr 1.25fr;
@@ -551,17 +566,21 @@
   border-top: 1px solid var(--ink) !important;
   border-bottom: 1px solid var(--ink) !important;
   padding: 26px var(--m);
-  display: flex;
-  justify-content: space-between;
+  /* on the 12-column grid: the line under the Services heading, the time under the service rows */
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
   align-items: baseline;
-  gap: 24px;
   min-height: 108px;
 }
 .status .l {
+  grid-column: 1 / 6;
   font-size: 44px;
 }
 .status .r {
-  font-size: 40px;
+  grid-column: 6 / 13;
+  font-size: clamp(18px, 2.2vw, 36px);
+  white-space: nowrap;
   font-weight: 350;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -806,14 +825,19 @@
     padding: 20px 0;
   }
   .status {
-    flex-direction: column;
-    gap: 4px;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
     padding: 20px var(--m);
+  }
+  .status .l,
+  .status .r {
+    grid-column: 1 / -1;
   }
   .status .l {
     font-size: 34px;
   }
   .status .r {
+    white-space: normal;
     font-size: 20px;
   }
   .footer .cta {
