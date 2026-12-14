@@ -3,28 +3,13 @@ import Link from "next/link";
 import { Nav } from "@/components/site/nav";
 import { Footer } from "@/components/site/footer";
 import { PageHead } from "@/components/site/page-head";
+import { ClientList } from "@/components/site/client-list";
 import { about, site } from "@/config/portfolio";
 
 export const metadata: Metadata = {
   title: "About — Gregory Chan",
-  description: about.lede,
+  description: about.intro[0],
 };
-
-function Rows({ rows }: { rows: { role: string; org: string; place: string; years: string }[] }) {
-  return (
-    <ul className="cv">
-      {rows.map((r) => (
-        <li key={r.role + r.years}>
-          <span className="cv-role">{r.role}</span>
-          <span className="cv-org">
-            {r.org}, <span className="grey">{r.place}</span>
-          </span>
-          <span className="cv-years grey">{r.years}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 export default function AboutPage() {
   return (
@@ -32,57 +17,54 @@ export default function AboutPage() {
       <Nav />
       <PageHead title="About" lede={about.lede} />
 
-      <section className="story site-grid" aria-label="Story">
+      <section className="story site-grid" aria-label="Intro">
         <div className="small story-label">
           {site.location}
           <br />
           Working worldwide
         </div>
         <div className="story-text">
-          {about.story.map((p, i) => (
+          {about.intro.map((p, i) => (
             <p key={i} className={i === 0 ? "first" : undefined}>
               {p}
             </p>
           ))}
-        </div>
-      </section>
-
-      <section className="cv-sec site-grid" aria-labelledby="exp-title">
-        <h2 className="serif" id="exp-title">
-          Experience
-        </h2>
-        <div className="cv-body">
-          <Rows rows={about.experience} />
-          <h3 className="small cv-sub">Education</h3>
-          <Rows rows={about.education} />
-        </div>
-      </section>
-
-      <section className="cv-sec site-grid" aria-labelledby="tools-title">
-        <h2 className="serif" id="tools-title">
-          Tools
-        </h2>
-        <div className="cv-body">
-          <ul className="cv">
-            {about.tools.map((t) => (
-              <li key={t.group}>
-                <span className="cv-role">{t.group}</span>
-                <span className="cv-org">{t.items}</span>
-              </li>
+          <ul className="does">
+            {about.does.map((d) => (
+              <li key={d}>{d}</li>
             ))}
-            <li>
-              <span className="cv-role">Languages</span>
-              <span className="cv-org">{about.languages}</span>
-            </li>
           </ul>
-          <div className="cv-links">
-            <Link className="btn-acid" href="/contact">
-              Work with me <span aria-hidden="true">→</span>
-            </Link>
-            <Link className="u small" href={site.resume}>
-              Full résumé
-            </Link>
+        </div>
+      </section>
+
+      <section className="clients-sec" aria-labelledby="clients-title">
+        <div className="site-grid clients-head">
+          <h2 className="serif" id="clients-title">
+            Clients
+          </h2>
+          <p className="small grey">A few of the people I&apos;ve made things for.</p>
+        </div>
+        <ClientList clients={about.clients} />
+      </section>
+
+      <section className="numbers site-grid" aria-label="In numbers">
+        {about.numbers.map((n) => (
+          <div className="num" key={n.label}>
+            <span className="num-v serif">{n.value}</span>
+            <span className="num-l small">{n.label}</span>
           </div>
+        ))}
+      </section>
+
+      <section className="about-cta site-grid">
+        <p className="about-cta-line">Got a brand that has outgrown its website, or the other way round?</p>
+        <div className="cv-links">
+          <Link className="btn-acid" href="/contact">
+            Work with me <span aria-hidden="true">→</span>
+          </Link>
+          <Link className="u small" href={site.resume}>
+            Full résumé
+          </Link>
         </div>
       </section>
 

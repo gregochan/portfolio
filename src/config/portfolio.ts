@@ -240,30 +240,25 @@ export const faqs = [
 
 /** About page. Facts come from the résumé; edit freely. */
 export const about = {
-  lede: "Graphic and brand designer in Vancouver. I design identities, campaigns and spaces — and build the websites and tools that go with them.",
-  story: [
-    "I studied graphic design at ArtCenter College of Design in Pasadena, then spent three years at M Moser Associates in Hong Kong, a global workplace design firm, working on proposals, campaigns, design systems and environmental graphics.",
-    "In 2022 I moved to Vancouver, still with M Moser, where I lead creative work for enterprise clients — brand narratives, motion and 3D, and the templates and tools that let global teams make their own on-brand work.",
-    "Alongside that I've freelanced since 2017, for small businesses and new ventures: identities, packaging, campaigns and, more and more, the code behind them. For Aura Athletics I built Aura Studio, a tool that lets the owner make on-brand social posts from a phone in minutes.",
-    "That mix is what I offer now: a designer who can take a business from the first logo sketch to a website that's found, and the small tools that keep it running.",
+  lede: "I make brands, and the websites they live on.",
+  intro: [
+    "Graphic and brand designer who also writes code. That mix is the whole point: the identity, the website and the tools behind it come from one head, so nothing gets lost between vendors.",
+    "Trained at ArtCenter in Pasadena. Worked out of Hong Kong, now Vancouver, for clients anywhere.",
   ],
-  experience: [
-    { role: "Senior Graphic Designer / Creative Design Lead", org: "M Moser Associates", place: "Vancouver", years: "2022 – now" },
-    { role: "Graphic Designer / Experience Design Lead", org: "M Moser Associates", place: "Hong Kong", years: "2021 – 2022" },
-    { role: "Graphic Designer / Production Assistant", org: "M Moser Associates", place: "Hong Kong", years: "2019 – 2021" },
-    { role: "Freelance graphic, motion & brand designer", org: "Independent", place: "Worldwide", years: "2017 – now" },
+  clients: [
+    { name: "SHK", what: "Hoarding & environmental graphics", where: "Hong Kong", image: "/work/millennium-city.webp" },
+    { name: "Rinoart", what: "Identity & packaging for a global furniture brand", where: "Worldwide", image: "/work/rinoart.webp" },
+    { name: "VMAA", what: "Website and SEO redesign", where: "Vancouver", tag: "In progress" },
+    { name: "Under NDA", what: "AI-enhanced internal tools, used by 1,000+ people", where: "Global" },
+    { name: "Pit Garage", what: "Identity, livery & apparel", where: "Los Angeles", image: "/work/pit-garage.webp" },
+    { name: "Sportsmedics", what: "Identity & signage for a physiotherapy centre", where: "Hong Kong", image: "/work/sportsmedics.webp" },
   ],
-  education: [
-    { role: "BFA, Graphic Design", org: "ArtCenter College of Design", place: "Pasadena", years: "2013 – 2017" },
-    { role: "Humanities studies", org: "Foothill College", place: "Los Altos Hills", years: "2011 – 2013" },
+  numbers: [
+    { value: "2017", label: "Designing independently since" },
+    { value: "1,000+", label: "People using AI tools I've built" },
+    { value: "3", label: "Languages: English, Cantonese, Mandarin" },
   ],
-  tools: [
-    { group: "Design", items: "Illustrator, InDesign, Photoshop, Figma" },
-    { group: "Motion & 3D", items: "After Effects, Blender" },
-    { group: "Build", items: "HTML, CSS, React, Next.js, Supabase, Vercel" },
-    { group: "AI", items: "ComfyUI, OpenAI, LangFlow" },
-  ],
-  languages: "English, Cantonese and Mandarin, fluent. German, conversational.",
+  does: ["Brand identity", "Websites", "SEO / GEO", "Custom tools", "Campaigns", "Motion & 3D", "Environmental graphics"],
 };
 
 /** Options on the contact form. */
