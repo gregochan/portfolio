@@ -250,6 +250,7 @@ export const about = {
     { name: "Rinoart", what: "Identity & packaging for a global furniture brand", where: "Worldwide", image: "/work/rinoart.webp" },
     { name: "VMAA", what: "Website and SEO redesign", where: "Vancouver", tag: "In progress" },
     { name: "Under NDA", what: "AI-enhanced internal tools, used by 1,000+ people", where: "Global" },
+    { name: "Under NDA", what: "An open-science and research-funding platform", where: "San Francisco" },
     { name: "Pit Garage", what: "Identity, livery & apparel", where: "Los Angeles", image: "/work/pit-garage.webp" },
     { name: "Sportsmedics", what: "Identity & signage for a physiotherapy centre", where: "Hong Kong", image: "/work/sportsmedics.webp" },
   ],

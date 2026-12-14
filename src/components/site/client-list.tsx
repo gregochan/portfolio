@@ -21,7 +21,7 @@ export function ClientList({ clients }: { clients: Client[] }) {
     <ul className="clients" ref={wrap} onPointerMove={move} onPointerLeave={() => setActive(null)}>
       {clients.map((c, i) => (
         <li
-          key={c.name}
+          key={c.name + i}
           className={active === i ? "on" : undefined}
           onPointerEnter={(e) => e.pointerType === "mouse" && setActive(c.image ? i : null)}
         >
@@ -37,7 +37,7 @@ export function ClientList({ clients }: { clients: Client[] }) {
         c.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            key={c.name + "-img"}
+            key={c.name + i + "-img"}
             className={"cl-img" + (active === i ? " show" : "")}
             src={c.image}
             alt=""
