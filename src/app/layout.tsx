@@ -2,10 +2,12 @@ import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import './site.css';
+import { site } from '@/config/portfolio';
 
 const jetBrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: 'Gregory Chan — Graphic & Brand Designer, Vancouver',
   description:
     'Gregory Chan is a graphic and brand designer in Vancouver, building identities and experiences across screens, spaces and campaigns.',
@@ -13,6 +15,8 @@ export const metadata: Metadata = {
     title: 'Gregory Chan — Graphic & Brand Designer, Vancouver',
     description: 'Identities, packaging, campaigns and spaces, for clients in Vancouver, Hong Kong and beyond.',
     type: 'website',
+    url: site.url,
+    siteName: 'gggg.studio',
   },
 };
 

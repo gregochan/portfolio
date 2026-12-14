@@ -8,10 +8,10 @@ import { site } from "@/config/portfolio";
 const LINKS = [
   { label: "Home", href: "/" },
   { label: "Work", href: "/work" },
-  { label: "Services", href: "/#services" },
-  { label: "About", href: "/#about" },
+  { label: "Services", href: "/services" },
+  { label: "About", href: "/about" },
   { label: "Résumé", href: site.resume },
-  { label: "Contact", href: "#contact" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export function Nav() {

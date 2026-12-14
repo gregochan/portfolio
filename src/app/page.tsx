@@ -14,7 +14,9 @@ function About() {
     <section className="statement" id="about" aria-labelledby="about-label">
       <div className="small label">
         <span id="about-label">About</span>
-        <span>(01)</span>
+        <Link className="u" href="/about">
+          More about me →
+        </Link>
       </div>
       <p className="big">
         {before}
@@ -40,9 +42,9 @@ export default function Home() {
             Availability
           </b>
           {site.availability}{" "}
-          <a className="u" href={`mailto:${site.email}`}>
+          <Link className="u" href="/contact">
             Let&apos;s work together.
-          </a>
+          </Link>
         </div>
         <div className="role small">
           {site.role}
@@ -93,6 +95,10 @@ export default function Home() {
         </h2>
         <div className="small grey intro">
           Most projects mix a few of these. Not sure which you need? That&apos;s what the first call is for.
+          <br />
+          <Link className="u ink" href="/services">
+            All services →
+          </Link>
         </div>
         <div className="svc">
           {services.map((s) => (
