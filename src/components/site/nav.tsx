@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { site } from "@/config/portfolio";
+import { ScrollFx, Roll } from "./scroll-fx";
 
 const LINKS = [
   { label: "Home", href: "/" },
@@ -33,6 +34,7 @@ export function Nav() {
 
   return (
     <>
+      <ScrollFx />
       <nav className="nav" aria-label="Main">
         <Link href="/" className="logo serif">
           {site.name}
@@ -41,7 +43,7 @@ export function Nav() {
           {LINKS.map((l, i) => (
             <React.Fragment key={l.label}>
               <Link href={l.href} aria-current={current(l.href)}>
-                {l.label}
+                <Roll text={l.label} />
               </Link>
               {i < LINKS.length - 1 ? ", " : ""}
             </React.Fragment>

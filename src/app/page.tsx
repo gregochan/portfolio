@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Nav } from "@/components/site/nav";
-import { HeroGlass } from "@/components/site/hero-glass";
+import { HeroPile } from "@/components/site/hero-pile";
+import { Ribbon, Reel } from "@/components/site/scroll-pieces";
 import { ProjectCard } from "@/components/site/project-card";
 import { Process } from "@/components/site/process";
 import { Footer } from "@/components/site/footer";
@@ -11,7 +12,8 @@ function About() {
   const [before, rest] = site.about.split("{");
   const [phrase, after] = rest.split("}");
   return (
-    <section className="statement" id="about" aria-labelledby="about-label">
+    <section className="statement" id="about" aria-labelledby="about-label" data-scrub="through">
+      <Ribbon />
       <div className="small label">
         <span id="about-label">About</span>
         <Link className="u" href="/about">
@@ -31,11 +33,12 @@ export default function Home() {
   const featured = projects.filter((p) => p.featured).slice(0, 4);
   const more = projects.filter((p) => !p.featured);
   const [a, b, c, d] = featured;
+  const mc = projects.find((p) => p.slug === "millennium-city")!;
 
   return (
     <main className="site">
       <Nav />
-      <HeroGlass name={site.name}>
+      <HeroPile name={site.name}>
         <div className="avail small">
           <b>
             <span className="dot" />
@@ -47,11 +50,9 @@ export default function Home() {
           </Link>
         </div>
         <div className="role small">
-          {site.role}
-          <br />
-          {site.location}
+          {site.role} · {site.location}
         </div>
-      </HeroGlass>
+      </HeroPile>
 
       <About />
 
@@ -85,6 +86,14 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <Reel
+        left="Walk"
+        right="through"
+        image={mc.image}
+        alt={mc.summary}
+        href={mc.href}
+        caption="Millennium City, Hong Kong: hoarding built on forced perspective"
+      />
       <div className="rule" />
 
       <Process />

@@ -1,0 +1,318 @@
+"use client";
+
+import * as React from "react";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+
+/**
+ * Hero: a framed window holding a pile of glossy objects. They are pulled to the
+ * centre, bump into each other and get pushed aside by the cursor.
+ * Physics is a small sphere solver (each object collides as its bounding sphere).
+ */
+
+type Body = {
+  mesh: THREE.Mesh;
+  p: THREE.Vector3;
+  v: THREE.Vector3;
+  w: THREE.Vector3; // angular velocity
+  r: number;
+  m: number;
+};
+
+const ACID = 0xeeff05;
+
+export function HeroPile({ name, children }: { name: string; children?: React.ReactNode }) {
+  const frame = React.useRef<HTMLDivElement>(null);
+  const canvas = React.useRef<HTMLCanvasElement>(null);
+  const [failed, setFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    const host = frame.current!;
+    const cv = canvas.current!;
+    const still = typeof location !== "undefined" && new URLSearchParams(location.search).has("still");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const small = window.matchMedia("(max-width: 767px)").matches;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: "high-performance" });
+    } catch {
+      setFailed(true);
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 2));
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1.0;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = env;
+
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    camera.position.set(0, 0, 20);
+
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(-6, 9, 12);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0xdfe6ff, 1.2);
+    rim.position.set(8, -4, -6);
+    scene.add(rim);
+
+    // Materials
+    const mats = {
+      acid: new THREE.MeshPhysicalMaterial({ color: ACID, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08 }),
+      white: new THREE.MeshPhysicalMaterial({ color: 0xf2f2ee, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1 }),
+      ink: new THREE.MeshPhysicalMaterial({ color: 0x0c0c0c, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.04 }),
+      chrome: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.12 }),
+    };
+
+    // Shapes, each with the radius of the sphere it collides as
+    const shapes: { geo: THREE.BufferGeometry; r: number }[] = [
+      { geo: new THREE.SphereGeometry(0.62, 48, 32), r: 0.62 },
+      { geo: new THREE.CapsuleGeometry(0.36, 0.8, 12, 32), r: 0.72 },
+      { geo: new THREE.TorusGeometry(0.52, 0.22, 24, 64), r: 0.74 },
+      { geo: new RoundedBoxGeometry(0.95, 0.95, 0.95, 5, 0.2), r: 0.7 },
+      { geo: new THREE.CylinderGeometry(0.5, 0.5, 0.42, 48, 1), r: 0.62 },
+    ];
+    const palette: (keyof typeof mats)[] = ["acid", "acid", "white", "white", "ink", "ink", "ink", "chrome"];
+
+    const N = small ? 30 : 64;
+    const bodies: Body[] = [];
+    const rand = mulberry32(7);
+    const group = new THREE.Group();
+    scene.add(group);
+    for (let i = 0; i < N; i++) {
+      const s = shapes[i % shapes.length];
+      const scale = (small ? 1.25 : 1.45) * (0.8 + rand() * 0.5);
+      const mesh = new THREE.Mesh(s.geo, mats[palette[Math.floor(rand() * palette.length)]]);
+      mesh.scale.setScalar(scale);
+      mesh.quaternion.setFromEuler(new THREE.Euler(rand() * 6.3, rand() * 6.3, rand() * 6.3));
+      group.add(mesh);
+      const a = rand() * Math.PI * 2;
+      const d = 12 + rand() * 8;
+      const r = s.r * scale;
+      bodies.push({
+        mesh,
+        p: new THREE.Vector3(Math.cos(a) * d, Math.sin(a) * d, (rand() - 0.5) * 4),
+        v: new THREE.Vector3(),
+        w: new THREE.Vector3((rand() - 0.5) * 2, (rand() - 0.5) * 2, (rand() - 0.5) * 2),
+        r,
+        m: r * r * r,
+      });
+    }
+
+    // Cursor as a kinematic sphere on the z = 0 plane
+    const cursor = { p: new THREE.Vector3(999, 999, 0), prev: new THREE.Vector3(999, 999, 0), v: new THREE.Vector3(), r: small ? 1.8 : 2.4, on: false };
+    const ndc = new THREE.Vector2();
+    const ray = new THREE.Raycaster();
+    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const hit = new THREE.Vector3();
+
+    const onMove = (e: PointerEvent) => {
+      const r = host.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      if (ray.ray.intersectPlane(plane, hit)) {
+        if (!cursor.on) cursor.prev.copy(hit);
+        cursor.p.copy(hit);
+        cursor.on = true;
+      }
+    };
+    const onLeave = () => {
+      cursor.on = false;
+      cursor.p.set(999, 999, 0);
+    };
+    host.addEventListener("pointermove", onMove);
+    host.addEventListener("pointerdown", onMove);
+    host.addEventListener("pointerleave", onLeave);
+
+    // Centre of attraction, nudged right on wide screens so the name stays readable
+    const centre = new THREE.Vector3();
+    let halfW = 10;
+    let halfH = 5;
+
+    const resize = () => {
+      const w = host.clientWidth;
+      const h = host.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+      halfW = halfH * camera.aspect;
+      centre.set(camera.aspect > 1.2 ? halfW * 0.22 : 0, camera.aspect > 1.2 ? 0.3 : 1.2, 0);
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(host);
+
+    const tmp = new THREE.Vector3();
+    const n = new THREE.Vector3();
+    const q = new THREE.Quaternion();
+    let time = 0;
+
+    const step = (dt: number) => {
+      time += dt;
+      cursor.v.copy(cursor.p).sub(cursor.prev).divideScalar(dt);
+      if (!cursor.on) cursor.v.set(0, 0, 0);
+      cursor.prev.copy(cursor.p);
+
+      for (const b of bodies) {
+        // pull to the centre, flatten in depth, a little idle drift
+        tmp.copy(centre).sub(b.p);
+        tmp.z *= 2.2;
+        b.v.addScaledVector(tmp, 1.6 * dt);
+        b.v.x += Math.sin(time * 0.7 + b.r * 13) * 0.25 * dt;
+        b.v.y += Math.cos(time * 0.6 + b.r * 17) * 0.25 * dt;
+        b.v.multiplyScalar(Math.exp(-1.8 * dt));
+        b.w.multiplyScalar(Math.exp(-0.9 * dt));
+      }
+
+      // collisions between bodies
+      for (let i = 0; i < bodies.length; i++) {
+        const a = bodies[i];
+        for (let j = i + 1; j < bodies.length; j++) {
+          const b = bodies[j];
+          n.copy(b.p).sub(a.p);
+          const d2 = n.lengthSq();
+          const rr = a.r + b.r;
+          if (d2 >= rr * rr || d2 < 1e-8) continue;
+          const d = Math.sqrt(d2);
+          n.divideScalar(d);
+          const pen = rr - d;
+          const im = 1 / a.m + 1 / b.m;
+          a.p.addScaledVector(n, (-pen * (1 / a.m)) / im);
+          b.p.addScaledVector(n, (pen * (1 / b.m)) / im);
+          const vn = tmp.copy(b.v).sub(a.v).dot(n);
+          if (vn < 0) {
+            const jn = (-(1 + 0.35) * vn) / im;
+            a.v.addScaledVector(n, -jn / a.m);
+            b.v.addScaledVector(n, jn / b.m);
+            // spin from the tangential part of the hit
+            tmp.copy(b.v).sub(a.v).addScaledVector(n, -tmp.dot(n));
+            const spin = tmp.cross(n).multiplyScalar(0.6);
+            a.w.addScaledVector(spin, 1 / a.r);
+            b.w.addScaledVector(spin, -1 / b.r);
+          }
+        }
+        // the cursor pushes everything away and hands over some of its speed
+        if (cursor.on) {
+          n.copy(a.p).sub(cursor.p);
+          n.z *= 0.6;
+          const d = n.length();
+          const rr = a.r + cursor.r;
+          if (d < rr && d > 1e-5) {
+            n.divideScalar(d);
+            a.p.addScaledVector(n, rr - d);
+            const vn = tmp.copy(a.v).sub(cursor.v).dot(n);
+            if (vn < 0) a.v.addScaledVector(n, -vn * 1.2);
+            a.v.addScaledVector(cursor.v, 0.04);
+            tmp.copy(cursor.v).cross(n).multiplyScalar(-0.08 / a.r);
+            a.w.add(tmp);
+          }
+        }
+      }
+
+      for (const b of bodies) {
+        b.p.addScaledVector(b.v, dt);
+        const wl = b.w.length();
+        if (wl > 1e-4) {
+          q.setFromAxisAngle(tmp.copy(b.w).divideScalar(wl), wl * dt);
+          b.mesh.quaternion.premultiply(q);
+        }
+        b.mesh.position.copy(b.p);
+      }
+    };
+
+    // Scroll: the pile turns a little and the frame eases back
+    let scrollT = 0;
+    const onScroll = () => {
+      const h = host.offsetHeight || 1;
+      scrollT = Math.min(1, Math.max(0, window.scrollY / h));
+      host.style.setProperty("--s", scrollT.toFixed(3));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    const render = () => {
+      group.rotation.x = scrollT * 0.5;
+      group.position.y = scrollT * 3;
+      renderer.render(scene, camera);
+    };
+
+    let raf = 0;
+    let last = performance.now();
+    let visible = true;
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      if (!visible || document.hidden) {
+        last = now;
+        return;
+      }
+      const dt = Math.min(1 / 30, (now - last) / 1000);
+      last = now;
+      step(dt / 2);
+      step(dt / 2);
+      render();
+    };
+
+    if (still || reduced) {
+      // settle the pile, then draw a single frame
+      for (let i = 0; i < 900; i++) step(1 / 120);
+      render();
+      if (reduced && !still) {
+        const r2 = () => render();
+        window.addEventListener("resize", r2);
+      }
+    } else {
+      raf = requestAnimationFrame(loop);
+    }
+
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    io.observe(host);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      host.removeEventListener("pointermove", onMove);
+      host.removeEventListener("pointerdown", onMove);
+      host.removeEventListener("pointerleave", onLeave);
+      shapes.forEach((s) => s.geo.dispose());
+      Object.values(mats).forEach((m) => m.dispose());
+      env.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+    };
+  }, []);
+
+  return (
+    <section className="hero pile" aria-label="Introduction">
+      <h1 className="sr-only">{name}, graphic and brand designer</h1>
+      <div className="pile-frame" ref={frame}>
+        {!failed && <canvas ref={canvas} aria-hidden="true" />}
+        <div className="pile-name serif" aria-hidden="true">
+          {name}
+        </div>
+      </div>
+      <div className="pile-foot small">
+        <span className="plus" aria-hidden="true">+</span>
+        {children}
+        <span className="scroll-cue">Scroll to explore</span>
+        <span className="plus" aria-hidden="true">+</span>
+      </div>
+    </section>
+  );
+}
+
+function mulberry32(a: number) {
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
