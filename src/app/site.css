@@ -1783,45 +1783,65 @@ a:focus-visible .roll-b .l {
   filter: drop-shadow(0 10px 18px rgba(80, 90, 0, 0.18));
 }
 
-/* ---------------- REEL (pinned) ---------------- */
+/* ---------------- REEL (pinned story) ---------------- */
 .reel {
-  height: 240vh;
+  height: calc(var(--n, 3) * 100svh + 120svh);
   position: relative;
   margin-top: 40px;
 }
 .reel-stick {
+  --cw: calc(32vw + (100vw - 2 * var(--m) - 32vw) * var(--g, 0));
+  --ch: calc(46svh + (100svh - 230px - 46svh) * var(--g, 0));
   position: sticky;
   top: 0;
   height: 100svh;
-  display: grid;
-  place-items: center;
   overflow: hidden;
+}
+.reel-top {
+  position: absolute;
+  top: 84px;
+  left: var(--m);
+  right: var(--m);
+  display: flex;
+  justify-content: space-between;
+  opacity: calc(1 - var(--g, 0));
+  font-variant-numeric: tabular-nums;
 }
 .reel-card {
-  --e: calc(var(--p, 1) * var(--p, 1) * (3 - 2 * var(--p, 1)));
-  display: block;
-  width: calc(26vw + (100vw - 2 * var(--m) - 26vw) * var(--e));
-  height: calc(30vh + (100svh - 140px - 30vh) * var(--e));
-  border-radius: calc(28px - 10px * var(--e));
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 26px * var(--g, 0));
+  width: var(--cw);
+  height: var(--ch);
+  transform: translate(-50%, -50%) rotate(calc((1 - var(--g, 0)) * -3deg));
+  border-radius: calc(26px - 10px * var(--g, 0));
   overflow: hidden;
-  transform: rotate(calc((1 - var(--e)) * -4deg));
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.35);
+  background: var(--tile);
 }
-.reel-card img {
+.reel-card img,
+.reel-card video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(calc(1.35 - 0.35 * var(--p, 1)));
+  opacity: 0;
+  transform: scale(1.12);
+  transition:
+    opacity 0.6s ease,
+    transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reel-card .on {
+  opacity: 1;
+  transform: scale(calc(1.06 - 0.06 * var(--g, 0)));
 }
 .reel-words {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
   font-size: clamp(56px, 9vw, 170px);
   line-height: 1;
   letter-spacing: -0.02em;
-  color: var(--ink);
   pointer-events: none;
 }
 .reel-words .w {
@@ -1829,30 +1849,39 @@ a:focus-visible .roll-b .l {
   top: 50%;
   margin-top: -0.55em;
   white-space: nowrap;
+  animation: word-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .reel-words .l {
-  right: calc(50% + 15vw);
+  right: calc(50% + var(--cw) / 2 + 2vw);
 }
 .reel-words .r {
-  left: calc(50% + 15vw);
+  left: calc(50% + var(--cw) / 2 + 2vw);
+  animation-delay: 0.06s;
 }
-.reel-words .l {
-  transform: translateX(calc(var(--e2) * -60vw));
-}
-.reel-words .r {
-  transform: translateX(calc(var(--e2) * 60vw));
-}
-.reel-stick {
-  --e2: calc(var(--p, 1) * var(--p, 1) * (3 - 2 * var(--p, 1)));
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+    filter: blur(6px);
+  }
 }
 .reel-cap {
   position: absolute;
   left: var(--m);
   right: var(--m);
-  bottom: 22px;
+  bottom: 28px;
   display: flex;
   justify-content: space-between;
-  opacity: calc(var(--p, 1) * 2 - 1);
+  align-items: baseline;
+  gap: 24px;
+  animation: word-in 0.7s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.reel-line {
+  max-width: 560px;
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-weight: 350;
 }
 
 @media (max-width: 767px) {
@@ -1884,8 +1913,9 @@ a:focus-visible .roll-b .l {
   .hero.pile .avail {
     grid-column: 1;
   }
-  .reel {
-    height: 180vh;
+  .reel-stick {
+    --cw: calc(70vw + (100vw - 2 * var(--m) - 70vw) * var(--g, 0));
+    --ch: calc(34svh + (70svh - 34svh) * var(--g, 0));
   }
   .reel-words {
     font-size: 15vw;
@@ -1898,24 +1928,23 @@ a:focus-visible .roll-b .l {
   }
   .reel-words .l {
     top: auto;
-    bottom: calc(50% + 16vh);
+    bottom: calc(50% + var(--ch) / 2 + 1.5svh);
+    translate: 0 calc(var(--g, 0) * -30svh);
   }
   .reel-words .r {
-    top: calc(50% + 16vh);
+    top: calc(50% + var(--ch) / 2 + 1.5svh);
+    translate: 0 calc(var(--g, 0) * 30svh);
   }
-  .reel-words .l {
-    transform: translateY(calc(var(--e2) * -40vh));
-  }
-  .reel-words .r {
-    transform: translateY(calc(var(--e2) * 40vh));
-  }
-  .reel-card {
-    width: calc(60vw + (100vw - 2 * var(--m) - 60vw) * var(--e));
-    height: calc(28vh + (62svh - 28vh) * var(--e));
+  .reel-top {
+    top: 76px;
   }
   .reel-cap {
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
+    bottom: 20px;
+  }
+  .reel-line {
+    font-size: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1941,18 +1970,37 @@ a:focus-visible .roll-b .l {
   backdrop-filter: blur(12px);
 }
 
-/* ---------------- PROCESS, PINNED ON PHONES ---------------- */
+/* ---------------- PROCESS, PINNED: scrolling steps through the phases ---------------- */
+.process.pinned {
+  height: calc(var(--n, 4) * 80svh + 100svh);
+}
+.process.pinned .inner {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+}
+.process.pinned .stage {
+  height: min(720px, 100svh - 80px);
+}
+.pin-bar {
+  margin-top: 28px;
+  height: 2px;
+  max-width: 360px;
+  background: var(--line);
+  overflow: hidden;
+}
+.pin-bar span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
 @media (max-width: 767px) {
-  .process.pinned {
-    height: calc(var(--n, 4) * 85svh + 100svh);
-    border-bottom: 0;
-  }
   .process.pinned .inner {
-    position: sticky;
-    top: 0;
-    height: 100svh;
     align-content: start;
-    overflow: hidden;
   }
   .process.pinned .txt {
     padding-top: 84px;
@@ -1977,16 +2025,7 @@ a:focus-visible .roll-b .l {
   }
   .pin-bar {
     margin-top: 18px;
-    height: 2px;
-    background: var(--line);
-    overflow: hidden;
-  }
-  .pin-bar span {
-    display: block;
-    height: 100%;
-    background: var(--ink);
-    transform-origin: 0 50%;
-    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+    max-width: none;
   }
 }
 
@@ -1995,8 +2034,6 @@ a:focus-visible .roll-b .l {
 .nav,
 .fine {
   box-shadow:
-    inset 1.5px 0 0 rgba(255, 40, 120, 0.32),
-    inset -1.5px 0 0 rgba(0, 150, 255, 0.32),
     inset 0 1px 0 var(--glass-hi),
     inset 0 -1px 0 rgba(10, 10, 10, 0.05),
     0 8px 30px -12px rgba(10, 10, 10, 0.22);

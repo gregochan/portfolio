@@ -63,7 +63,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
     bgc.width = BW;
     bgc.height = BH;
     const g2 = bgc.getContext("2d")!;
-    g2.fillStyle = "#0c0c0b";
+    g2.fillStyle = "#141413";
     g2.fillRect(0, 0, BW, BH);
     const pool = (x: number, y: number, r: number, c: string) => {
       const gr = g2.createRadialGradient(x, y, 0, x, y, r);
@@ -72,11 +72,11 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
       g2.fillStyle = gr;
       g2.fillRect(0, 0, BW, BH);
     };
-    pool(BW * 0.62, BH * 0.38, BH * 0.75, "rgba(70,70,64,0.9)");
-    pool(BW * 0.78, BH * 0.22, BH * 0.42, "rgba(238,255,5,0.22)");
-    pool(BW * 0.2, BH * 0.8, BH * 0.5, "rgba(120,150,255,0.16)");
+    pool(BW * 0.6, BH * 0.4, BH * 0.85, "rgba(96,96,88,0.95)");
+    pool(BW * 0.8, BH * 0.2, BH * 0.5, "rgba(238,255,5,0.3)");
+    pool(BW * 0.18, BH * 0.78, BH * 0.55, "rgba(130,160,255,0.22)");
     const cell = BH / 12;
-    g2.strokeStyle = "rgba(255,255,255,0.07)";
+    g2.strokeStyle = "rgba(255,255,255,0.1)";
     g2.lineWidth = 1.5;
     g2.beginPath();
     for (let x = cell / 2; x < BW; x += cell) {
@@ -134,14 +134,18 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
       // clear glass with a little colour split at the edges, like the old hero drop
       glass: new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
-        roughness: 0.03,
+        roughness: 0.06,
         transmission: 1,
+        attenuationColor: new THREE.Color(0xf4fbe0),
+        attenuationDistance: 2.5,
+        sheen: 0.4,
+        sheenColor: new THREE.Color(0xffffff),
         thickness: 1.1,
         ior: 1.5,
         dispersion: 6,
         iridescence: 0.25,
         clearcoat: 1,
-        envMapIntensity: 1.6,
+        envMapIntensity: 2.2,
         specularIntensity: 1,
       }),
     };
@@ -154,7 +158,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
       { geo: new RoundedBoxGeometry(0.95, 0.95, 0.95, 5, 0.2), r: 0.7 },
       { geo: new THREE.CylinderGeometry(0.5, 0.5, 0.42, 48, 1), r: 0.62 },
     ];
-    const palette: (keyof typeof mats)[] = ["glass", "glass", "glass", "acid", "acid", "white", "white", "ink", "ink", "ink", "chrome"];
+    const palette: (keyof typeof mats)[] = ["glass", "glass", "glass", "acid", "acid", "acid", "white", "white", "white", "chrome", "chrome", "ink"];
 
     const N = small ? 22 : 46;
     const bodies: Body[] = [];

@@ -72,10 +72,11 @@ export function Nav() {
       <svg className="glass-defs" aria-hidden="true" focusable="false">
         <filter id="glass-ca" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
           <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
-          <feOffset in="r" dx="-3" result="ro" />
+          {/* shift with the edge pixels repeated, so the bar's sides don't get a coloured gap */}
+          <feConvolveMatrix in="r" order="7 1" kernelMatrix="1 0 0 0 0 0 0" divisor="1" edgeMode="duplicate" preserveAlpha="true" result="ro" />
           <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
           <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
-          <feOffset in="b" dx="3" result="bo" />
+          <feConvolveMatrix in="b" order="7 1" kernelMatrix="0 0 0 0 0 0 1" divisor="1" edgeMode="duplicate" preserveAlpha="true" result="bo" />
           <feBlend in="ro" in2="g" mode="screen" result="rg" />
           <feBlend in="rg" in2="bo" mode="screen" />
         </filter>

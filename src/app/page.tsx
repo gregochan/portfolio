@@ -34,6 +34,8 @@ export default function Home() {
   const more = projects.filter((p) => !p.featured);
   const [a, b, c, d] = featured;
   const mc = projects.find((p) => p.slug === "millennium-city")!;
+  const rino = projects.find((p) => p.slug === "rinoart")!;
+  const aura = projects.find((p) => p.slug === "aura")!;
 
   return (
     <main className="site">
@@ -87,14 +89,35 @@ export default function Home() {
         </div>
       </section>
       <Reel
-        left="Walk"
-        right="through"
-        image={mc.image}
-        alt={mc.summary}
-        href={mc.href}
-        caption="Millennium City, Hong Kong: hoarding built on forced perspective"
-      />
-      <div className="rule" />
+        title="What I make"
+        items={[
+          {
+            left: "Look",
+            right: "at",
+            line: "Brands people remember: identities, packaging and type that hold together everywhere they show up.",
+            project: rino.name,
+            href: rino.href,
+            image: rino.image,
+          },
+          {
+            left: "Click",
+            right: "on",
+            line: "Websites and tools people actually use, built to be found on Google and in AI answers.",
+            project: aura.name,
+            href: aura.href,
+            image: aura.image,
+            video: aura.video,
+          },
+          {
+            left: "Walk",
+            right: "through",
+            line: "Spaces, hoardings and installations you can stand inside.",
+            project: mc.name,
+            href: mc.href,
+            image: mc.image,
+          },
+        ]}
+      />      <div className="rule" />
 
       <Process />
 

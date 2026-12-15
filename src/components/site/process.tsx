@@ -18,13 +18,17 @@ export function Process() {
   const phase = phases[index];
   const tilt = useTilt();
 
-  // On phones the section pins and scrolling steps through the phases one by one
+  // The section pins and scrolling steps through the phases one by one
   const section = React.useRef<HTMLElement>(null);
   const [pinned, setPinned] = React.useState(false);
+  const [narrow, setNarrow] = React.useState(false);
   React.useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
     const still = new URLSearchParams(window.location.search).has("still");
-    const set = () => setPinned(mq.matches && !still);
+    const set = () => {
+      setPinned(!still);
+      setNarrow(mq.matches);
+    };
     set();
     mq.addEventListener("change", set);
     return () => mq.removeEventListener("change", set);
@@ -98,9 +102,9 @@ export function Process() {
             index={index}
             onIndexChange={pinned ? undefined : setIndex}
             autoplay={!pinned}
-            key={pinned ? "pinned" : "free"}
+            key={pinned && narrow ? "narrow" : "wide"}
             background="#0e0e0d"
-            zoom={pinned ? 1.55 : 1}
+            zoom={pinned && narrow ? 1.55 : 1}
             font={FONT}
             step={1}
             interval={4.2}
