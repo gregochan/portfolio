@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import type { Project } from "@/config/portfolio";
 import { useTilt } from "./use-tilt";
 
@@ -20,7 +21,7 @@ export function ProjectCard({
 }) {
   const tilt = useTilt();
   return (
-    <a className={`card ${className}`} href={project.href} target="_blank" rel="noopener" style={style}>
+    <Link className={`card ${className}`} href={project.href} style={style}>
       <div className="tilt" ref={tilt}>
         <div className="media">
           {project.video ? (
@@ -36,7 +37,7 @@ export function ProjectCard({
           {project.name}, <span className="grey">{project.category}</span>
         </span>
         <span className="arrow" aria-hidden="true">
-          ↗
+          →
         </span>
       </div>
       <div className="pills">
@@ -46,6 +47,6 @@ export function ProjectCard({
           </span>
         ))}
       </div>
-    </a>
+    </Link>
   );
 }

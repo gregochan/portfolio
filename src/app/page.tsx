@@ -74,9 +74,9 @@ export default function Home() {
               <ul>
                 {more.map((p) => (
                   <li key={p.slug}>
-                    <a href={p.href} target="_blank" rel="noopener">
+                    <Link href={p.href}>
                       {p.name}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

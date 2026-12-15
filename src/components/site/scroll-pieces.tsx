@@ -75,7 +75,7 @@ export function Reel({ title, items }: { title: string; items: ReelItem[] }) {
           </span>
         </div>
 
-        <a className="reel-card" href={item.href} target="_blank" rel="noopener" aria-label={`${item.project}, see the project`}>
+        <a className="reel-card" href={item.href} aria-label={`${item.project}, see the project`}>
           {items.map((it, k) =>
             it.video ? (
               <video
@@ -112,8 +112,8 @@ export function Reel({ title, items }: { title: string; items: ReelItem[] }) {
             </span>
             {item.line}
           </p>
-          <a className="u small" href={item.href} target="_blank" rel="noopener">
-            {item.project} ↗
+          <a className="u small" href={item.href}>
+            {item.project} →
           </a>
         </div>
       </div>

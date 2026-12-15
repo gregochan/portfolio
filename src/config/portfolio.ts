@@ -22,7 +22,7 @@ export interface Project {
 
 export const site = {
   name: "Gregory Chan",
-  /** Canonical address of this site. Case studies still live on the archive until they move. */
+  /** Canonical address of this site. */
   url: "https://gggg.studio",
   role: "Graphic & brand designer",
   location: "Vancouver, BC",
@@ -36,8 +36,6 @@ export const site = {
     "I'm Gregory, a graphic and brand designer in Vancouver. I build identities and experiences across {screens, spaces and campaigns} — from the first logo sketch to the hoarding on the street, and the code behind the website.",
 };
 
-const archive = (path: string) => `https://www.gregorychan.info/home/${path}`;
-
 export const projects: Project[] = [
   {
     slug: "rinoart",
@@ -47,7 +45,7 @@ export const projects: Project[] = [
     disciplines: ["Brand Identity", "Packaging"],
     image: "/work/rinoart.webp",
     featured: true,
-    href: archive("rinoart"),
+    href: "/work/rinoart",
     summary: "A refined rhinoceros mark, bilingual typography and an identity carried across packaging and digital.",
   },
   {
@@ -58,7 +56,7 @@ export const projects: Project[] = [
     disciplines: ["Brand Identity", "Packaging"],
     image: "/work/teases.webp",
     featured: true,
-    href: archive("teases"),
+    href: "/work/teases",
     summary: "Jewelry branding that pairs refined typography with Chinese cultural references.",
   },
   {
@@ -69,7 +67,7 @@ export const projects: Project[] = [
     disciplines: ["Environmental"],
     image: "/work/millennium-city.webp",
     featured: true,
-    href: archive("milleninum-city-hoarding"),
+    href: "/work/millennium-city",
     summary: "Hoarding in Hong Kong using forced perspective and 3D-rendered office objects.",
   },
   {
@@ -80,7 +78,7 @@ export const projects: Project[] = [
     disciplines: ["Brand Identity"],
     image: "/work/pit-garage.webp",
     featured: true,
-    href: archive("pit-garage"),
+    href: "/work/pit-garage",
     summary: "Bold typography and a versatile logo for an LA performance workshop, from race cars to apparel.",
   },
   {
@@ -91,7 +89,7 @@ export const projects: Project[] = [
     disciplines: ["Brand Identity", "Motion & Digital"],
     image: "/work/aura-poster.webp",
     video: "/work/aura.mp4",
-    href: archive("aura"),
+    href: "/work/aura",
     summary: "Identity, motion, interior concepts and the Aura Studio content tool.",
   },
   {
@@ -101,7 +99,7 @@ export const projects: Project[] = [
     tags: ["Brand Identity", "Packaging", "Concept"],
     disciplines: ["Brand Identity", "Packaging"],
     image: "/work/skintrain.webp",
-    href: archive("skintrain"),
+    href: "/work/skintrain",
     summary: "Athletic typography, skin-tone colours and a clear product hierarchy.",
   },
   {
@@ -111,7 +109,7 @@ export const projects: Project[] = [
     tags: ["Brand Identity", "Signage"],
     disciplines: ["Brand Identity", "Environmental"],
     image: "/work/sportsmedics.webp",
-    href: archive("sportsmedics"),
+    href: "/work/sportsmedics",
     summary: "Motion-inspired graphics across signage, print and digital for a Hong Kong physiotherapy centre.",
   },
   {
@@ -121,7 +119,7 @@ export const projects: Project[] = [
     tags: ["Wordmark", "Merchandise"],
     disciplines: ["Brand Identity"],
     image: "/work/d10cesan.webp",
-    href: archive("d10cesan"),
+    href: "/work/d10cesan",
     summary: "A custom anniversary wordmark and merchandise for the Diocesan Boys' School Class of 2010.",
   },
   {
@@ -131,7 +129,7 @@ export const projects: Project[] = [
     tags: ["Editorial", "Installation"],
     disciplines: ["Editorial"],
     image: "/work/hong-kong.webp",
-    href: archive("hong-kong-20-years-of-struggle"),
+    href: "/work/hong-kong",
     summary: "Editorial design and an interactive umbrella installation about the city's changing identity.",
   },
 ];
