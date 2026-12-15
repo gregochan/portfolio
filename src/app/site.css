@@ -5,6 +5,11 @@
   --paper: #efefea;
   --white: #fafaf7;
   --acid: #eeff05;
+  /* British racing green surfaces with cream type */
+  --brg: #0b3d2a;
+  --brg-deep: #082b1e;
+  --cream: #f3f1e6;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.4 0 0 0 -0.17'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --grey: #8b8b85;
   --line: rgba(10, 10, 10, 0.16);
   --line-strong: rgba(10, 10, 10, 0.35);
@@ -2138,13 +2143,6 @@ html[data-theme="dark"] .theme-btn .sw {
   }
 }
 
-/* dark theme: the dark button inside the acid offer block keeps acid text */
-html[data-theme="dark"] .site .offer a.btn-acid.fit-cta {
-  color: var(--acid);
-}
-html[data-theme="dark"] .site .offer a.btn-acid.fit-cta:hover {
-  color: #0a0a0a;
-}
 
 /* client list: thumbnails in the rows on phones */
 .cl-thumb {
@@ -2364,4 +2362,72 @@ html[data-theme="dark"] .site .offer a.btn-acid.fit-cta:hover {
   .cs-next-img {
     grid-column: 1 / -1;
   }
+}
+
+/* ---------------- GREEN SURFACES ----------------
+   The statement, offer, status bar, mobile menu and footer sit on British racing green
+   with cream type and a fine grain; lime stays for buttons, the ribbon and the hero. */
+.site :is(.statement, .offer, .status, .menu-sheet, .footer),
+html[data-theme="dark"] .site :is(.statement, .offer, .status, .menu-sheet, .footer) {
+  --ink: var(--cream);
+  --ink-soft: #d7dccf;
+  --grey: #9fb8aa;
+  --line: rgba(243, 241, 230, 0.18);
+  --line-strong: rgba(243, 241, 230, 0.4);
+  --white: var(--brg);
+  --paper: var(--brg-deep);
+  --glass: rgba(8, 43, 30, 0.45);
+  --glass-rim: rgba(255, 255, 255, 0.1);
+  --glass-hi: rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+  background-color: var(--brg);
+  background-image: var(--grain);
+}
+.site .footer {
+  background-color: var(--brg-deep);
+}
+/* soft pools of light, like sun through leaves */
+.site .statement {
+  background-image: var(--grain), radial-gradient(60% 80% at 12% 10%, rgba(170, 210, 60, 0.32), transparent 70%),
+    radial-gradient(50% 70% at 92% 100%, rgba(120, 180, 50, 0.28), transparent 70%);
+}
+/* the ribbon becomes a blurred band of light behind the words */
+.site .statement .ribbon {
+  filter: blur(26px);
+  opacity: 0.5;
+}
+.site .statement .ribbon path {
+  stroke: var(--acid);
+  stroke-width: 80;
+  filter: none;
+}
+.site .statement .big {
+  text-shadow: 0 1px 24px rgba(8, 43, 30, 0.45);
+}
+/* lime buttons on green keep dark type */
+.site :is(.statement, .offer, .status, .menu-sheet, .footer) :is(.btn-acid, .btn),
+.site .offer a.btn-acid.fit-cta {
+  background: var(--acid);
+  color: #0a0a0a;
+  border-color: var(--acid);
+}
+.site :is(.statement, .offer, .status, .menu-sheet, .footer) :is(.btn-acid, .btn):hover,
+.site .offer a.btn-acid.fit-cta:hover {
+  background: var(--cream);
+  color: #0a0a0a;
+  border-color: var(--cream);
+}
+.site .dot {
+  background: #d24a2f;
+  box-shadow: none;
+}
+/* the glass bar under the footer sits on green too */
+main.site:has(> .fine) {
+  background-image: linear-gradient(to top, var(--brg-deep) 90px, transparent 90px);
+}
+.site .fine,
+html[data-theme="dark"] .site .fine {
+  --glass: rgba(8, 43, 30, 0.5);
+  --glass-hi: rgba(255, 255, 255, 0.12);
+  color: var(--cream);
 }
