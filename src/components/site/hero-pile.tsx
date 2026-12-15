@@ -97,7 +97,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
         mesh,
         p: new THREE.Vector3(Math.cos(a) * d, Math.sin(a) * d, (rand() - 0.5) * 4),
         v: new THREE.Vector3(),
-        w: new THREE.Vector3((rand() - 0.5) * 2, (rand() - 0.5) * 2, (rand() - 0.5) * 2),
+        w: new THREE.Vector3((rand() - 0.5) * 0.4, (rand() - 0.5) * 0.4, (rand() - 0.5) * 0.4),
         r,
         m: r * r * r,
       });
@@ -166,7 +166,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
         b.v.x += Math.sin(time * 0.7 + b.r * 13) * 0.25 * dt;
         b.v.y += Math.cos(time * 0.6 + b.r * 17) * 0.25 * dt;
         b.v.multiplyScalar(Math.exp(-1.8 * dt));
-        b.w.multiplyScalar(Math.exp(-0.9 * dt));
+        b.w.multiplyScalar(Math.exp(-2.6 * dt));
       }
 
       // collisions between bodies
@@ -191,7 +191,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
             b.v.addScaledVector(n, jn / b.m);
             // spin from the tangential part of the hit
             tmp.copy(b.v).sub(a.v).addScaledVector(n, -tmp.dot(n));
-            const spin = tmp.cross(n).multiplyScalar(0.6);
+            const spin = tmp.cross(n).multiplyScalar(0.12);
             a.w.addScaledVector(spin, 1 / a.r);
             b.w.addScaledVector(spin, -1 / b.r);
           }
@@ -208,7 +208,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
             const vn = tmp.copy(a.v).sub(cursor.v).dot(n);
             if (vn < 0) a.v.addScaledVector(n, -vn * 1.2);
             a.v.addScaledVector(cursor.v, 0.04);
-            tmp.copy(cursor.v).cross(n).multiplyScalar(-0.08 / a.r);
+            tmp.copy(cursor.v).cross(n).multiplyScalar(-0.015 / a.r);
             a.w.add(tmp);
           }
         }
@@ -216,6 +216,8 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
 
       for (const b of bodies) {
         b.p.addScaledVector(b.v, dt);
+        // keep spin slow and heavy
+        if (b.w.lengthSq() > 2.25) b.w.setLength(1.5);
         const wl = b.w.length();
         if (wl > 1e-4) {
           q.setFromAxisAngle(tmp.copy(b.w).divideScalar(wl), wl * dt);
