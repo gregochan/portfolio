@@ -641,7 +641,7 @@
 .fine {
   position: relative;
   z-index: 2;
-  margin: -46px calc(var(--m) - 14px) 12px;
+  margin: -30px calc(var(--m) - 14px) 12px;
   padding: 13px 14px;
   border-radius: 16px;
   background: rgba(250, 250, 247, 0.38);
@@ -1981,4 +1981,26 @@ a:focus-visible .roll-b .l {
     transform-origin: 0 50%;
     transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
+}
+
+/* Chromatic edge on the glass bars: a red/blue fringe on the rims everywhere,
+   and in Chromium the backdrop itself splits into colour channels (SVG filter in the nav). */
+.nav,
+.fine {
+  box-shadow:
+    inset 1.5px 0 0 rgba(255, 40, 120, 0.32),
+    inset -1.5px 0 0 rgba(0, 150, 255, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(10, 10, 10, 0.05),
+    0 8px 30px -12px rgba(10, 10, 10, 0.22);
+}
+.chromium .nav,
+.chromium .fine {
+  backdrop-filter: blur(9px) url(#glass-ca) saturate(1.8);
+}
+.glass-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }

@@ -30,11 +30,27 @@ export function Nav() {
     };
   }, [open]);
 
+  // only Chromium can run an SVG filter on the backdrop; other browsers keep the plain frost
+  React.useEffect(() => {
+    if ((navigator as Navigator & { userAgentData?: unknown }).userAgentData) document.documentElement.classList.add("chromium");
+  }, []);
+
   const current = (href: string) => (href === path ? "page" : undefined);
 
   return (
     <>
       <ScrollFx />
+      <svg className="glass-defs" aria-hidden="true" focusable="false">
+        <filter id="glass-ca" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+          <feOffset in="r" dx="-3" result="ro" />
+          <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
+          <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
+          <feOffset in="b" dx="3" result="bo" />
+          <feBlend in="ro" in2="g" mode="screen" result="rg" />
+          <feBlend in="rg" in2="bo" mode="screen" />
+        </filter>
+      </svg>
       <nav className="nav" aria-label="Main">
         <Link href="/" className="logo serif">
           {site.name}
