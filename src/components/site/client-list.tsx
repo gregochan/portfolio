@@ -22,7 +22,6 @@ export function ClientList({ clients }: { clients: Client[] }) {
       {clients.map((c, i) => (
         <li
           key={c.name + i}
-          className={active === i ? "on" : undefined}
           onPointerEnter={(e) => e.pointerType === "mouse" && setActive(c.image ? i : null)}
         >
           <span className="cl-name serif">{c.name}</span>
