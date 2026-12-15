@@ -63,7 +63,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
     bgc.width = BW;
     bgc.height = BH;
     const g2 = bgc.getContext("2d")!;
-    g2.fillStyle = "#141413";
+    g2.fillStyle = "#07170f";
     g2.fillRect(0, 0, BW, BH);
     const pool = (x: number, y: number, r: number, c: string) => {
       const gr = g2.createRadialGradient(x, y, 0, x, y, r);
@@ -72,9 +72,10 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
       g2.fillStyle = gr;
       g2.fillRect(0, 0, BW, BH);
     };
-    pool(BW * 0.6, BH * 0.4, BH * 0.85, "rgba(96,96,88,0.95)");
-    pool(BW * 0.8, BH * 0.2, BH * 0.5, "rgba(238,255,5,0.3)");
-    pool(BW * 0.18, BH * 0.78, BH * 0.55, "rgba(130,160,255,0.22)");
+    // racing-green field: a deep green glow, a little lime light and a warm cream pool
+    pool(BW * 0.6, BH * 0.4, BH * 0.85, "rgba(30,92,62,0.95)");
+    pool(BW * 0.82, BH * 0.18, BH * 0.5, "rgba(200,240,40,0.26)");
+    pool(BW * 0.16, BH * 0.8, BH * 0.55, "rgba(243,230,190,0.16)");
     const cell = BH / 12;
     g2.strokeStyle = "rgba(255,255,255,0.1)";
     g2.lineWidth = 1.5;
@@ -121,7 +122,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
     const key = new THREE.DirectionalLight(0xffffff, 2.2);
     key.position.set(-6, 9, 12);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0xdfe6ff, 1.2);
+    const rim = new THREE.DirectionalLight(0xe2f5d8, 1.2);
     rim.position.set(8, -4, -6);
     scene.add(rim);
 
@@ -129,15 +130,17 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
     const accent = getComputedStyle(frame.current ?? document.body).getPropertyValue("--acid").trim();
     const mats = {
       acid: new THREE.MeshPhysicalMaterial({ color: accent ? new THREE.Color(accent) : ACID, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08 }),
-      white: new THREE.MeshPhysicalMaterial({ color: 0xf2f2ee, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1 }),
-      ink: new THREE.MeshPhysicalMaterial({ color: 0x0c0c0c, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.04 }),
+      cream: new THREE.MeshPhysicalMaterial({ color: 0xf1ead6, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1 }),
+      // glossy racing green, like car paint
+      green: new THREE.MeshPhysicalMaterial({ color: 0x0f4a32, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.03 }),
+      brass: new THREE.MeshPhysicalMaterial({ color: 0xd8b56a, metalness: 1, roughness: 0.2 }),
       chrome: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.12 }),
       // clear glass with a little colour split at the edges, like the old hero drop
       glass: new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
         roughness: 0.06,
         transmission: 1,
-        attenuationColor: new THREE.Color(0xf4fbe0),
+        attenuationColor: new THREE.Color(0xe8f6dc),
         attenuationDistance: 2.5,
         sheen: 0.4,
         sheenColor: new THREE.Color(0xffffff),
@@ -159,7 +162,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
       { geo: new RoundedBoxGeometry(0.95, 0.95, 0.95, 5, 0.2), r: 0.7 },
       { geo: new THREE.CylinderGeometry(0.5, 0.5, 0.42, 48, 1), r: 0.62 },
     ];
-    const palette: (keyof typeof mats)[] = ["glass", "glass", "glass", "acid", "acid", "acid", "white", "white", "white", "chrome", "chrome", "ink"];
+    const palette: (keyof typeof mats)[] = ["glass", "glass", "glass", "green", "green", "green", "acid", "acid", "cream", "cream", "brass", "chrome"];
 
     const N = small ? 13 : 46;
     const bodies: Body[] = [];
@@ -190,7 +193,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
     }
     // a few loose ones that float around on their own
     const FREE = small ? 3 : 12;
-    const freeMats: (keyof typeof mats)[] = ["glass", "glass", "chrome", "acid", "white"];
+    const freeMats: (keyof typeof mats)[] = ["glass", "glass", "brass", "acid", "cream"];
     for (let i = 0; i < FREE; i++) {
       const s = shapes[Math.floor(rand() * shapes.length)];
       const scale = (small ? 0.8 : 0.95) * (0.7 + rand() * 0.4);

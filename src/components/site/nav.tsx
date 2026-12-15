@@ -18,17 +18,27 @@ const LINKS = [
 export function Nav() {
   const path = usePathname();
   const [open, setOpen] = React.useState(false);
+  // "closing" keeps the sheet mounted while it animates away
+  const [closing, setClosing] = React.useState(false);
+  const close = React.useCallback(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setOpen(false);
+    setClosing(true);
+    window.setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+    }, 520);
+  }, []);
 
   React.useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [open]);
+  }, [open, close]);
 
   // only Chromium can run an SVG filter on the backdrop; other browsers keep the plain frost
   React.useEffect(() => {
@@ -102,19 +112,19 @@ export function Nav() {
         </button>
       </nav>
       {open && (
-        <div className="menu-sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu">
+        <div className={closing ? "menu-sheet closing" : "menu-sheet"} id="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="top">
             <span className="serif" style={{ fontSize: 22 }}>
               {site.name}
             </span>
-            <button className="menu-btn" style={{ display: "inline" }} onClick={() => setOpen(false)} autoFocus>
+            <button className="menu-btn" style={{ display: "inline" }} onClick={close} autoFocus>
               Close
             </button>
           </div>
           <ul>
-            {LINKS.map((l) => (
-              <li key={l.label}>
-                <Link href={l.href} onClick={() => setOpen(false)} aria-current={current(l.href)}>
+            {LINKS.map((l, i) => (
+              <li key={l.label} style={{ "--i": i } as React.CSSProperties}>
+                <Link href={l.href} onClick={close} aria-current={current(l.href)}>
                   {l.label}
                 </Link>
               </li>

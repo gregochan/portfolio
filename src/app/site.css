@@ -141,7 +141,50 @@
   padding: 22px var(--m) 32px;
   display: flex;
   flex-direction: column;
-  animation: sheet-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: sheet-in 0.6s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+/* links rise in one after another, then drop away on close as the sheet lifts */
+.menu-sheet li {
+  overflow: hidden;
+}
+.menu-sheet li a,
+.menu-sheet .top,
+.menu-sheet .foot {
+  animation: menu-item-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(0.18s + var(--i, 0) * 0.05s);
+}
+.menu-sheet .foot {
+  --i: 7;
+}
+.menu-sheet.closing {
+  animation: sheet-out 0.5s cubic-bezier(0.7, 0, 0.3, 1) 0.06s both;
+  pointer-events: none;
+}
+.menu-sheet.closing li a,
+.menu-sheet.closing .top,
+.menu-sheet.closing .foot {
+  animation: menu-item-out 0.28s cubic-bezier(0.5, 0, 0.75, 0) both;
+  animation-delay: calc((6 - var(--i, 0)) * 0.025s);
+}
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(105%);
+  }
+}
+@keyframes menu-item-out {
+  to {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+}
+@keyframes sheet-out {
+  from {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0 round 0 0 40px 40px);
+  }
 }
 .menu-sheet .top {
   display: flex;
@@ -167,8 +210,10 @@
 }
 @keyframes sheet-in {
   from {
-    opacity: 0;
-    transform: translateY(-12px);
+    clip-path: inset(0 0 100% 0 round 0 0 40px 40px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0);
   }
 }
 
@@ -1638,7 +1683,7 @@
   height: calc(100% - 64px);
   border-radius: 18px;
   overflow: hidden;
-  background: radial-gradient(120% 90% at 62% 42%, #2b2b29 0%, #121211 55%, #0a0a0a 100%);
+  background: radial-gradient(120% 90% at 62% 42%, #1e5c3e 0%, #0b2a1c 55%, #07170f 100%);
   transform: scale(calc(1 - var(--s, 0) * 0.05));
   transform-origin: 50% 0;
   cursor: grab;
