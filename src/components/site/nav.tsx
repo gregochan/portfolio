@@ -35,6 +35,35 @@ export function Nav() {
     if ((navigator as Navigator & { userAgentData?: unknown }).userAgentData) document.documentElement.classList.add("chromium");
   }, []);
 
+  // light / dark theme, remembered between visits
+  const [theme, setTheme] = React.useState<"light" | "dark">("light");
+  React.useEffect(() => {
+    let t: "light" | "dark" = "light";
+    try {
+      t = localStorage.getItem("theme") === "dark" ? "dark" : "light";
+    } catch {}
+    document.documentElement.dataset.theme = t;
+    setTheme(t);
+  }, []);
+  const toggleTheme = () => {
+    const t = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+    try {
+      localStorage.setItem("theme", t);
+    } catch {}
+    setTheme(t);
+  };
+  const themeBtn = (cls: string) => (
+    <button
+      className={`theme-btn ${cls}`}
+      onClick={toggleTheme}
+      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+      aria-pressed={theme === "dark"}
+    >
+      <span className="sw" aria-hidden="true" />
+    </button>
+  );
+
   const current = (href: string) => (href === path ? "page" : undefined);
 
   return (
@@ -64,7 +93,9 @@ export function Nav() {
               {i < LINKS.length - 1 ? ", " : ""}
             </React.Fragment>
           ))}
+          {themeBtn("d")}
         </div>
+        {themeBtn("m")}
         <button className="menu-btn" aria-expanded={open} aria-controls="menu-sheet" onClick={() => setOpen(true)}>
           Menu
         </button>

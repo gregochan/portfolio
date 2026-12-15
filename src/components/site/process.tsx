@@ -98,7 +98,9 @@ export function Process() {
             index={index}
             onIndexChange={pinned ? undefined : setIndex}
             autoplay={!pinned}
-            background="#efefea"
+            key={pinned ? "pinned" : "free"}
+            background="#0e0e0d"
+            zoom={pinned ? 1.55 : 1}
             font={FONT}
             step={1}
             interval={4.2}

@@ -63,6 +63,8 @@ export interface WarpCarouselProps {
   seconds?: number;
   /** Accessible name for the carousel region. */
   ariaLabel?: string;
+  /** Card size relative to the stage width. Above 1 the side cards run off the edges; useful on narrow screens. */
+  zoom?: number;
   /** Extra class on the outer element. */
   className?: string;
   /** Extra style on the outer element. The root fills its container (width and height 100%), falls back to a 5 / 4 aspect ratio when the container has no height, and is never shorter than 420 px. */
@@ -1077,10 +1079,13 @@ export function WarpCarousel({
   font = DEFAULT_FONT,
   seconds,
   ariaLabel = "Stat cards",
+  zoom = 1,
   className,
   style,
 }: WarpCarouselProps) {
   const wrapRef = React.useRef<HTMLDivElement>(null);
+  const zoomRef = React.useRef(zoom);
+  zoomRef.current = zoom;
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const reduced = usePrefersReducedMotion();
   const list = React.useMemo(() => {
@@ -1147,7 +1152,8 @@ export function WarpCarousel({
       L.mode = "fade";
       L.fadeT0 = now;
     } else if (L.mode !== "spring") {
-      const base = Math.round(L.P - DRIFT) + delta;
+      // count from where a running spin is headed, not from where it is now, or quick changes lose a step
+      const base = Math.round((L.mode === "spin" ? L.to : L.P) - DRIFT) + delta;
       L.from = L.P;
       L.to = base + DRIFT;
       L.t0 = now;
@@ -1201,7 +1207,7 @@ export function WarpCarousel({
       if (canvas.width !== W) canvas.width = W;
       if (canvas.height !== H) canvas.height = H;
       // the 720 unit stage fills the width; short, wide boxes shrink it so the cards always fit the height
-      unit = Math.min(W / 720, H / 440);
+      unit = Math.min((W * zoomRef.current) / 720, H / 440);
       const want = Math.min(1024, Math.max(256, Math.round(CW * unit * 1.25)));
       if (want !== texW) paintAll(want);
     };

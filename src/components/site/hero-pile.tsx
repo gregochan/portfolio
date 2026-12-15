@@ -19,6 +19,8 @@ type Body = {
   r: number;
   m: number;
   home: THREE.Vector2; // spot in the frame it drifts back to, in -1..1
+  free: boolean; // floats on its own, outside the pull
+  ph: number;
 };
 
 const ACID = 0xeeff05;
@@ -53,15 +55,62 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
     scene.environment = env;
 
     // Background inside the frame, so glass has something to bend
+    // a dark field with light pools, a fine grid and + marks, so the glass has something to bend
     const bgc = document.createElement("canvas");
-    bgc.width = bgc.height = 512;
+    const asp = Math.max(0.4, Math.min(2.6, host.clientWidth / Math.max(1, host.clientHeight)));
+    const BH = 1024;
+    const BW = Math.round(BH * asp);
+    bgc.width = BW;
+    bgc.height = BH;
     const g2 = bgc.getContext("2d")!;
-    const grad = g2.createRadialGradient(300, 210, 10, 256, 256, 420);
-    grad.addColorStop(0, "#34342f");
-    grad.addColorStop(0.55, "#151514");
-    grad.addColorStop(1, "#0a0a0a");
-    g2.fillStyle = grad;
-    g2.fillRect(0, 0, 512, 512);
+    g2.fillStyle = "#0c0c0b";
+    g2.fillRect(0, 0, BW, BH);
+    const pool = (x: number, y: number, r: number, c: string) => {
+      const gr = g2.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, c);
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      g2.fillStyle = gr;
+      g2.fillRect(0, 0, BW, BH);
+    };
+    pool(BW * 0.62, BH * 0.38, BH * 0.75, "rgba(70,70,64,0.9)");
+    pool(BW * 0.78, BH * 0.22, BH * 0.42, "rgba(238,255,5,0.22)");
+    pool(BW * 0.2, BH * 0.8, BH * 0.5, "rgba(120,150,255,0.16)");
+    const cell = BH / 12;
+    g2.strokeStyle = "rgba(255,255,255,0.07)";
+    g2.lineWidth = 1.5;
+    g2.beginPath();
+    for (let x = cell / 2; x < BW; x += cell) {
+      g2.moveTo(x, 0);
+      g2.lineTo(x, BH);
+    }
+    for (let y = cell / 2; y < BH; y += cell) {
+      g2.moveTo(0, y);
+      g2.lineTo(BW, y);
+    }
+    g2.stroke();
+    g2.strokeStyle = "rgba(255,255,255,0.32)";
+    g2.lineWidth = 2.5;
+    g2.beginPath();
+    for (let x = cell / 2; x < BW; x += cell * 3) {
+      for (let y = cell / 2; y < BH; y += cell * 3) {
+        g2.moveTo(x - 9, y);
+        g2.lineTo(x + 9, y);
+        g2.moveTo(x, y - 9);
+        g2.lineTo(x, y + 9);
+      }
+    }
+    g2.stroke();
+    // a bright strip, like a softbox, for the glass to catch
+    g2.save();
+    g2.translate(BW * 0.52, BH * 0.12);
+    g2.scale(BW * 0.34, BH * 0.045);
+    const strip = g2.createRadialGradient(0, 0, 0, 0, 0, 1);
+    strip.addColorStop(0, "rgba(255,255,255,0.2)");
+    strip.addColorStop(0.6, "rgba(255,255,255,0.06)");
+    strip.addColorStop(1, "rgba(255,255,255,0)");
+    g2.fillStyle = strip;
+    g2.fillRect(-1, -1, 2, 2);
+    g2.restore();
     const bgTex = new THREE.CanvasTexture(bgc);
     bgTex.colorSpace = THREE.SRGBColorSpace;
     scene.background = bgTex;
@@ -92,7 +141,8 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
         dispersion: 6,
         iridescence: 0.25,
         clearcoat: 1,
-        envMapIntensity: 1.3,
+        envMapIntensity: 1.6,
+        specularIntensity: 1,
       }),
     };
 
@@ -129,10 +179,35 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
         r,
         m: r * r * r,
         home: new THREE.Vector2(),
+        free: false,
+        ph: rand() * 10,
+      });
+    }
+    // a few loose ones that float around on their own
+    const FREE = small ? 6 : 12;
+    const freeMats: (keyof typeof mats)[] = ["glass", "glass", "chrome", "acid", "white"];
+    for (let i = 0; i < FREE; i++) {
+      const s = shapes[Math.floor(rand() * shapes.length)];
+      const scale = (small ? 0.8 : 0.95) * (0.7 + rand() * 0.4);
+      const mesh = new THREE.Mesh(s.geo, mats[freeMats[i % freeMats.length]]);
+      mesh.scale.setScalar(scale);
+      mesh.quaternion.setFromEuler(new THREE.Euler(rand() * 6.3, rand() * 6.3, rand() * 6.3));
+      group.add(mesh);
+      const r = s.r * scale;
+      bodies.push({
+        mesh,
+        p: new THREE.Vector3((rand() - 0.5) * 20, (rand() - 0.5) * 10, -1 + rand() * 4),
+        v: new THREE.Vector3((rand() - 0.5) * 2, (rand() - 0.5) * 2, 0),
+        w: new THREE.Vector3((rand() - 0.5) * 0.5, (rand() - 0.5) * 0.5, (rand() - 0.5) * 0.5),
+        r,
+        m: r * r * r,
+        home: new THREE.Vector2(),
+        free: true,
+        ph: rand() * 10,
       });
     }
     // spread the resting spots evenly over an ellipse (sunflower pattern), in random order
-    const order = bodies.map((_, i) => i).sort(() => rand() - 0.5);
+    const order = bodies.map((_, i) => i).filter((i) => !bodies[i].free).sort(() => rand() - 0.5);
     order.forEach((k, i) => {
       const rr = Math.sqrt((i + 0.5) / N);
       const a = i * 2.39996;
@@ -231,6 +306,19 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
       cursor.prev.copy(cursor.p);
 
       for (const b of bodies) {
+        if (b.free) {
+          // drift on a slow current, loosely kept to the middle so they don't park in corners
+          b.v.x += (Math.sin(time * 0.31 + b.ph) * 1.1 - b.p.x * 0.02) * dt;
+          b.v.y += (Math.cos(time * 0.27 + b.ph * 1.7) * 0.9 - b.p.y * 0.03) * dt;
+          b.v.z += (Math.sin(time * 0.2 + b.ph * 2.3) * 0.4 - (b.p.z - 1.5) * 0.1) * dt;
+          if (tiltOn) {
+            b.v.x += grav.x * 18 * dt;
+            b.v.y += grav.y * 18 * dt;
+          }
+          b.v.multiplyScalar(Math.exp(-0.5 * dt));
+          b.w.multiplyScalar(Math.exp(-1.2 * dt));
+          continue;
+        }
         // pull back to its own spot, flatten in depth, a little idle drift
         anchor.set(centre.x + b.home.x * spreadX, centre.y + b.home.y * spreadY, 0);
         tmp.copy(anchor).sub(b.p);
