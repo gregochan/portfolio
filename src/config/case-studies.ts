@@ -236,7 +236,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     client: "Aura Athletics",
     year: "2025",
     location: "Hong Kong",
-    role: ["Brand strategy", "Creative direction", "Identity", "Web app", "Interior concept"],
+    role: ["Brand strategy", "Creative direction", "Identity", "Web app", "Interior design & build"],
     intro:
       "Aura Athletics is a Hyrox training brand in Hong Kong. I took it from positioning to identity, then into a custom content tool and the training space itself.",
     hero: shot("aura/07", "Aura Athletics neon sign on a concrete column"),
@@ -264,11 +264,12 @@ export const caseStudies: Record<string, CaseStudy> = {
         title: "The space",
         body: [
           "The gym is part of the identity, not an afterthought. Exposed concrete, black turf, brutalist lighting and high-contrast moments carry the same raw energy into the room.",
+          "The space was designed and built with Hallwicks Design Limited.",
         ],
         shots: [shot("aura/08", "Top-down render of the gym with black turf and training zones")],
       },
     ],
-    delivered: ["Brand strategy", "Visual identity", "Promo & motion", "Aura Studio web app", "Interior concept"],
+    delivered: ["Brand strategy", "Visual identity", "Promo & motion", "Aura Studio web app", "Interior design & build"],
   },
 
   skintrain: {

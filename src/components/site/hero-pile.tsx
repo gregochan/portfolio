@@ -125,9 +125,10 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
     rim.position.set(8, -4, -6);
     scene.add(rim);
 
-    // Materials
+    // Materials. The accent follows the site's --acid colour.
+    const accent = getComputedStyle(frame.current ?? document.body).getPropertyValue("--acid").trim();
     const mats = {
-      acid: new THREE.MeshPhysicalMaterial({ color: ACID, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08 }),
+      acid: new THREE.MeshPhysicalMaterial({ color: accent ? new THREE.Color(accent) : ACID, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08 }),
       white: new THREE.MeshPhysicalMaterial({ color: 0xf2f2ee, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1 }),
       ink: new THREE.MeshPhysicalMaterial({ color: 0x0c0c0c, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.04 }),
       chrome: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.12 }),
