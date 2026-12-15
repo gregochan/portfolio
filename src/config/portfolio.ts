@@ -246,7 +246,7 @@ export const about = {
     "Trained at ArtCenter in Pasadena. Worked out of Hong Kong, now Vancouver, for clients anywhere.",
   ],
   clients: [
-    { name: "SHK", what: "Hoarding & environmental graphics", where: "Hong Kong", image: "/work/millennium-city.webp" },
+    { name: "Sun Hung Kai Properties", what: "Hoarding & environmental graphics", where: "Hong Kong", image: "/work/millennium-city.webp" },
     { name: "Rinoart", what: "Identity & packaging for a global furniture brand", where: "Worldwide", image: "/work/rinoart.webp" },
     { name: "VMAA", what: "Website and SEO redesign", where: "Vancouver", tag: "In progress" },
     { name: "Under NDA", what: "AI-enhanced internal tools, used by 1,000+ people", where: "Global" },

@@ -2137,3 +2137,51 @@ html[data-theme="dark"] .theme-btn .sw {
     margin: 0 16px 0 auto;
   }
 }
+
+/* dark theme: the dark button inside the acid offer block keeps acid text */
+html[data-theme="dark"] .site .offer a.btn-acid.fit-cta {
+  color: var(--acid);
+}
+html[data-theme="dark"] .site .offer a.btn-acid.fit-cta:hover {
+  color: #0a0a0a;
+}
+
+/* client list: thumbnails in the rows on phones */
+.cl-thumb {
+  display: none;
+}
+@media (max-width: 767px) {
+  .clients li {
+    grid-template-columns: 1fr 96px;
+    column-gap: 16px;
+    align-items: center;
+  }
+  .clients .cl-name {
+    grid-column: 1;
+    font-size: 38px;
+    line-height: 1;
+  }
+  .clients .cl-thumb {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    width: 96px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 8px;
+    transform: rotate(-2deg);
+  }
+  .clients .cl-what {
+    grid-column: 1;
+    font-size: 14px;
+  }
+  .clients .cl-where {
+    grid-column: 1;
+    text-align: left;
+    font-size: 12px;
+  }
+  .clients li:not(:has(.cl-thumb)) {
+    grid-template-columns: 1fr;
+  }
+}

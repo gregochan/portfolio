@@ -26,6 +26,11 @@ export function ClientList({ clients }: { clients: Client[] }) {
           onPointerEnter={(e) => e.pointerType === "mouse" && setActive(c.image ? i : null)}
         >
           <span className="cl-name serif">{c.name}</span>
+          {c.image && (
+            // on phones the picture sits in the row instead of following a cursor
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="cl-thumb" src={c.image} alt="" aria-hidden="true" loading="lazy" />
+          )}
           <span className="cl-what">
             {c.what}
             {c.tag && <span className="cl-tag">{c.tag}</span>}
