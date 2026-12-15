@@ -161,14 +161,14 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
     ];
     const palette: (keyof typeof mats)[] = ["glass", "glass", "glass", "acid", "acid", "acid", "white", "white", "white", "chrome", "chrome", "ink"];
 
-    const N = small ? 22 : 46;
+    const N = small ? 13 : 46;
     const bodies: Body[] = [];
     const rand = mulberry32(7);
     const group = new THREE.Group();
     scene.add(group);
     for (let i = 0; i < N; i++) {
       const s = shapes[i % shapes.length];
-      const scale = (small ? 1.15 : 1.35) * (0.8 + rand() * 0.5);
+      const scale = (small ? 1.3 : 1.35) * (0.8 + rand() * 0.5);
       const mesh = new THREE.Mesh(s.geo, mats[palette[Math.floor(rand() * palette.length)]]);
       mesh.scale.setScalar(scale);
       mesh.quaternion.setFromEuler(new THREE.Euler(rand() * 6.3, rand() * 6.3, rand() * 6.3));
@@ -189,7 +189,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
       });
     }
     // a few loose ones that float around on their own
-    const FREE = small ? 6 : 12;
+    const FREE = small ? 3 : 12;
     const freeMats: (keyof typeof mats)[] = ["glass", "glass", "chrome", "acid", "white"];
     for (let i = 0; i < FREE; i++) {
       const s = shapes[Math.floor(rand() * shapes.length)];
