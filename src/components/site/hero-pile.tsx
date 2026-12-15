@@ -18,6 +18,7 @@ type Body = {
   w: THREE.Vector3; // angular velocity
   r: number;
   m: number;
+  home: THREE.Vector2; // spot in the frame it drifts back to, in -1..1
 };
 
 const ACID = 0xeeff05;
@@ -26,6 +27,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
   const frame = React.useRef<HTMLDivElement>(null);
   const canvas = React.useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = React.useState(false);
+  const [askTilt, setAskTilt] = React.useState<null | (() => void)>(null);
 
   React.useEffect(() => {
     const host = frame.current!;
@@ -50,6 +52,20 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = env;
 
+    // Background inside the frame, so glass has something to bend
+    const bgc = document.createElement("canvas");
+    bgc.width = bgc.height = 512;
+    const g2 = bgc.getContext("2d")!;
+    const grad = g2.createRadialGradient(300, 210, 10, 256, 256, 420);
+    grad.addColorStop(0, "#34342f");
+    grad.addColorStop(0.55, "#151514");
+    grad.addColorStop(1, "#0a0a0a");
+    g2.fillStyle = grad;
+    g2.fillRect(0, 0, 512, 512);
+    const bgTex = new THREE.CanvasTexture(bgc);
+    bgTex.colorSpace = THREE.SRGBColorSpace;
+    scene.background = bgTex;
+
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
     camera.position.set(0, 0, 20);
 
@@ -66,6 +82,18 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
       white: new THREE.MeshPhysicalMaterial({ color: 0xf2f2ee, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1 }),
       ink: new THREE.MeshPhysicalMaterial({ color: 0x0c0c0c, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.04 }),
       chrome: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.12 }),
+      // clear glass with a little colour split at the edges, like the old hero drop
+      glass: new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        roughness: 0.03,
+        transmission: 1,
+        thickness: 1.1,
+        ior: 1.5,
+        dispersion: 6,
+        iridescence: 0.25,
+        clearcoat: 1,
+        envMapIntensity: 1.3,
+      }),
     };
 
     // Shapes, each with the radius of the sphere it collides as
@@ -76,16 +104,16 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
       { geo: new RoundedBoxGeometry(0.95, 0.95, 0.95, 5, 0.2), r: 0.7 },
       { geo: new THREE.CylinderGeometry(0.5, 0.5, 0.42, 48, 1), r: 0.62 },
     ];
-    const palette: (keyof typeof mats)[] = ["acid", "acid", "white", "white", "ink", "ink", "ink", "chrome"];
+    const palette: (keyof typeof mats)[] = ["glass", "glass", "glass", "acid", "acid", "white", "white", "ink", "ink", "ink", "chrome"];
 
-    const N = small ? 30 : 64;
+    const N = small ? 22 : 46;
     const bodies: Body[] = [];
     const rand = mulberry32(7);
     const group = new THREE.Group();
     scene.add(group);
     for (let i = 0; i < N; i++) {
       const s = shapes[i % shapes.length];
-      const scale = (small ? 1.25 : 1.45) * (0.8 + rand() * 0.5);
+      const scale = (small ? 1.15 : 1.35) * (0.8 + rand() * 0.5);
       const mesh = new THREE.Mesh(s.geo, mats[palette[Math.floor(rand() * palette.length)]]);
       mesh.scale.setScalar(scale);
       mesh.quaternion.setFromEuler(new THREE.Euler(rand() * 6.3, rand() * 6.3, rand() * 6.3));
@@ -100,8 +128,16 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
         w: new THREE.Vector3((rand() - 0.5) * 0.4, (rand() - 0.5) * 0.4, (rand() - 0.5) * 0.4),
         r,
         m: r * r * r,
+        home: new THREE.Vector2(),
       });
     }
+    // spread the resting spots evenly over an ellipse (sunflower pattern), in random order
+    const order = bodies.map((_, i) => i).sort(() => rand() - 0.5);
+    order.forEach((k, i) => {
+      const rr = Math.sqrt((i + 0.5) / N);
+      const a = i * 2.39996;
+      bodies[k].home.set(Math.cos(a) * rr, Math.sin(a) * rr);
+    });
 
     // Cursor as a kinematic sphere on the z = 0 plane
     const cursor = { p: new THREE.Vector3(999, 999, 0), prev: new THREE.Vector3(999, 999, 0), v: new THREE.Vector3(), r: small ? 1.8 : 2.4, on: false };
@@ -132,6 +168,40 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
     const centre = new THREE.Vector3();
     let halfW = 10;
     let halfH = 5;
+    let spreadX = 6;
+    let spreadY = 3;
+    const anchor = new THREE.Vector3();
+
+    // Phone tilt: gravity follows the phone
+    const grav = new THREE.Vector2();
+    let tiltOn = false;
+    let baseBeta: number | null = null;
+    const onOrient = (e: DeviceOrientationEvent) => {
+      if (e.beta == null || e.gamma == null) return;
+      if (baseBeta === null) baseBeta = Math.min(70, Math.max(10, e.beta));
+      const gx = Math.sin(THREE.MathUtils.degToRad(Math.max(-60, Math.min(60, e.gamma))));
+      const gy = -Math.sin(THREE.MathUtils.degToRad(Math.max(-60, Math.min(60, e.beta - baseBeta))));
+      grav.set(gx, gy);
+      tiltOn = true;
+    };
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const DOE = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: () => Promise<string> } }).DeviceOrientationEvent;
+    if (touch && !still && !reduced) {
+      const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (ios && DOE && typeof DOE.requestPermission === "function") {
+        // iOS asks first, and only after a tap
+        setAskTilt(() => () => {
+          DOE.requestPermission!()
+            .then((r) => {
+              if (r === "granted") window.addEventListener("deviceorientation", onOrient);
+            })
+            .catch(() => {})
+            .finally(() => setAskTilt(null));
+        });
+      } else {
+        window.addEventListener("deviceorientation", onOrient);
+      }
+    }
 
     const resize = () => {
       const w = host.clientWidth;
@@ -141,7 +211,9 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
       camera.updateProjectionMatrix();
       halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
       halfW = halfH * camera.aspect;
-      centre.set(camera.aspect > 1.2 ? halfW * 0.22 : 0, camera.aspect > 1.2 ? 0.3 : 1.2, 0);
+      centre.set(camera.aspect > 1.2 ? halfW * 0.1 : 0, camera.aspect > 1.2 ? 0.2 : 0.6, 0);
+      spreadX = halfW * (camera.aspect > 1.2 ? 0.78 : 0.7);
+      spreadY = halfH * (camera.aspect > 1.2 ? 0.72 : 0.7);
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -159,10 +231,16 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
       cursor.prev.copy(cursor.p);
 
       for (const b of bodies) {
-        // pull to the centre, flatten in depth, a little idle drift
-        tmp.copy(centre).sub(b.p);
+        // pull back to its own spot, flatten in depth, a little idle drift
+        anchor.set(centre.x + b.home.x * spreadX, centre.y + b.home.y * spreadY, 0);
+        tmp.copy(anchor).sub(b.p);
         tmp.z *= 2.2;
-        b.v.addScaledVector(tmp, 1.6 * dt);
+        const tilt = tiltOn ? Math.min(1, grav.length() * 3) : 0;
+        b.v.addScaledVector(tmp, 1.6 * (1 - 0.85 * tilt) * dt);
+        if (tiltOn) {
+          b.v.x += grav.x * 26 * dt;
+          b.v.y += grav.y * 26 * dt;
+        }
         b.v.x += Math.sin(time * 0.7 + b.r * 13) * 0.25 * dt;
         b.v.y += Math.cos(time * 0.6 + b.r * 17) * 0.25 * dt;
         b.v.multiplyScalar(Math.exp(-1.8 * dt));
@@ -176,7 +254,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
           const b = bodies[j];
           n.copy(b.p).sub(a.p);
           const d2 = n.lengthSq();
-          const rr = a.r + b.r;
+          const rr = (a.r + b.r) * 1.08;
           if (d2 >= rr * rr || d2 < 1e-8) continue;
           const d = Math.sqrt(d2);
           n.divideScalar(d);
@@ -216,6 +294,15 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
 
       for (const b of bodies) {
         b.p.addScaledVector(b.v, dt);
+        // soft walls at the edges of the frame
+        const wx = halfW - b.r * 0.9;
+        const wy = halfH - b.r * 0.9;
+        if (b.p.x > wx) { b.p.x = wx; if (b.v.x > 0) b.v.x *= -0.4; }
+        if (b.p.x < -wx) { b.p.x = -wx; if (b.v.x < 0) b.v.x *= -0.4; }
+        if (b.p.y > wy) { b.p.y = wy; if (b.v.y > 0) b.v.y *= -0.4; }
+        if (b.p.y < -wy) { b.p.y = -wy; if (b.v.y < 0) b.v.y *= -0.4; }
+        if (b.p.z > 3) b.p.z = 3;
+        if (b.p.z < -4) b.p.z = -4;
         // keep spin slow and heavy
         if (b.w.lengthSq() > 2.25) b.w.setLength(1.5);
         const wl = b.w.length();
@@ -284,6 +371,8 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
       host.removeEventListener("pointerleave", onLeave);
       shapes.forEach((s) => s.geo.dispose());
       Object.values(mats).forEach((m) => m.dispose());
+      window.removeEventListener("deviceorientation", onOrient);
+      bgTex.dispose();
       env.dispose();
       pmrem.dispose();
       renderer.dispose();
@@ -298,6 +387,11 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
         <div className="pile-name serif" aria-hidden="true">
           {name}
         </div>
+        {askTilt && (
+          <button className="tilt-ask small" onClick={askTilt}>
+            Tilt your phone to play
+          </button>
+        )}
       </div>
       <div className="pile-foot small">
         <span className="plus" aria-hidden="true">+</span>

@@ -639,9 +639,18 @@
   white-space: nowrap;
 }
 .fine {
-  border-top: 1px solid var(--line);
-  padding: 14px var(--m);
-  background: var(--paper);
+  position: relative;
+  z-index: 2;
+  margin: -46px calc(var(--m) - 14px) 12px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: rgba(250, 250, 247, 0.38);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 8px 30px -12px rgba(10, 10, 10, 0.25);
   font-size: 12px;
   font-weight: 400;
   display: flex;
@@ -1905,5 +1914,71 @@ a:focus-visible .roll-b .l {
 @media (prefers-reduced-motion: reduce) {
   .roll .l {
     transition: none;
+  }
+}
+
+/* tilt prompt on iPhone */
+.tilt-ask {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink);
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(250, 250, 247, 0.55);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* ---------------- PROCESS, PINNED ON PHONES ---------------- */
+@media (max-width: 767px) {
+  .process.pinned {
+    height: calc(var(--n, 4) * 85svh + 100svh);
+    border-bottom: 0;
+  }
+  .process.pinned .inner {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    align-content: start;
+    overflow: hidden;
+  }
+  .process.pinned .txt {
+    padding-top: 84px;
+  }
+  .process.pinned h3 {
+    font-size: 38px;
+  }
+  .process.pinned .txt p {
+    font-size: 14px;
+    margin-top: 12px;
+    min-height: 6.2em;
+  }
+  .process.pinned .tags {
+    margin-bottom: 16px;
+  }
+  .process.pinned .steps {
+    margin-top: 18px;
+  }
+  .process.pinned .stage {
+    height: calc(100svh - 430px);
+    min-height: 260px;
+  }
+  .pin-bar {
+    margin-top: 18px;
+    height: 2px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .pin-bar span {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+    transform-origin: 0 50%;
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 }

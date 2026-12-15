@@ -18,8 +18,56 @@ export function Process() {
   const phase = phases[index];
   const tilt = useTilt();
 
+  // On phones the section pins and scrolling steps through the phases one by one
+  const section = React.useRef<HTMLElement>(null);
+  const [pinned, setPinned] = React.useState(false);
+  React.useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const still = new URLSearchParams(window.location.search).has("still");
+    const set = () => setPinned(mq.matches && !still);
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, []);
+  React.useEffect(() => {
+    if (!pinned) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = section.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const p = -r.top / Math.max(1, r.height - window.innerHeight);
+      const i = Math.min(phases.length - 1, Math.max(0, Math.floor(p * phases.length)));
+      setIndex(i);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [pinned]);
+
+  // when pinned, a step button scrolls to that step instead of jumping
+  const go = (i: number) => {
+    const el = section.current;
+    if (!pinned || !el) return setIndex(i);
+    const span = el.offsetHeight - window.innerHeight;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + (span * (i + 0.5)) / phases.length, behavior: "smooth" });
+  };
+
   return (
-    <section className="process" aria-label="Process">
+    <section
+      className={pinned ? "process pinned" : "process"}
+      aria-label="Process"
+      ref={section}
+      style={pinned ? ({ "--n": phases.length } as React.CSSProperties) : undefined}
+    >
       <div className="site-grid inner">
         <div className="txt">
           <div className="tags">
@@ -30,9 +78,14 @@ export function Process() {
             <h3>{phase.name}</h3>
             <p>{phase.body}</p>
           </div>
+          {pinned && (
+            <div className="pin-bar" aria-hidden="true">
+              <span style={{ transform: `scaleX(${(index + 1) / phases.length})` }} />
+            </div>
+          )}
           <div className="steps">
             {phases.map((p, i) => (
-              <button key={p.name} aria-pressed={i === index} onClick={() => setIndex(i)}>
+              <button key={p.name} aria-pressed={i === index} onClick={() => go(i)}>
                 {p.name}
               </button>
             ))}
@@ -43,14 +96,15 @@ export function Process() {
           <WarpCarousel
             cards={PROCESS_CARDS}
             index={index}
-            onIndexChange={setIndex}
+            onIndexChange={pinned ? undefined : setIndex}
+            autoplay={!pinned}
             background="#efefea"
             font={FONT}
             step={1}
             interval={4.2}
             seconds={still}
             ariaLabel="How I work, in four phases"
-            style={{ minHeight: 420 }}
+            style={{ minHeight: pinned ? 0 : 420 }}
           />
           </div>
         </div>
