@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
  * Scroll animations for every page, mounted once from the nav.
  *  - Elements matching REVEAL (or with data-reveal) slide up as they enter.
  *  - Elements with data-scrub get a --p progress variable (0 → 1) tied to scroll:
- *      "enter": 0 when the top meets the bottom of the screen, 1 at 40% up it
+ *      "enter": 0 when the top is 15% up the screen, 1 at 70% up it
  *      "through": 0 entering, 1 leaving
  *      "pin": progress through a tall section with a sticky child
  */
@@ -80,19 +80,30 @@ export function ScrollFx() {
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+      { rootMargin: "0px 0px -22% 0px", threshold: 0 },
     );
+    // anything already on screen comes in a beat after the page loads; the rest as it scrolls up
+    const first: HTMLElement[] = [];
     reveal.forEach((el) => {
-      // anything already above the fold shows straight away
-      if (el.getBoundingClientRect().top < window.innerHeight * 0.92) el.classList.add("in");
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.92) first.push(el);
       else io.observe(el);
     });
+    const t0 = window.setTimeout(() => first.forEach((el) => el.classList.add("in")), 900);
 
     const scrubs = Array.from(document.querySelectorAll<HTMLElement>("[data-scrub]"));
     let raf = 0;
     const update = () => {
       raf = 0;
       const vh = window.innerHeight;
+      // at the very bottom, nothing below can reach the trigger line: show what's on screen
+      if (window.scrollY + vh >= document.documentElement.scrollHeight - 4) {
+        for (const el of reveal) {
+          if (!el.classList.contains("in") && el.getBoundingClientRect().top < vh) {
+            el.classList.add("in");
+            io.unobserve(el);
+          }
+        }
+      }
       for (const el of scrubs) {
         const r = el.getBoundingClientRect();
         if (r.bottom < -vh || r.top > vh * 2) continue;
@@ -100,7 +111,7 @@ export function ScrollFx() {
         let p: number;
         if (mode === "through") p = (vh - r.top) / (vh + r.height);
         else if (mode === "pin") p = -r.top / Math.max(1, r.height - vh);
-        else p = (vh - r.top) / (vh * 0.6);
+        else p = (vh * 0.85 - r.top) / (vh * 0.55);
         p = Math.min(1, Math.max(0, p));
         el.style.setProperty("--p", p.toFixed(4));
       }
@@ -113,6 +124,7 @@ export function ScrollFx() {
     window.addEventListener("resize", onScroll);
     return () => {
       io.disconnect();
+      window.clearTimeout(t0);
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);

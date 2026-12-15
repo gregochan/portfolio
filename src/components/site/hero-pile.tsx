@@ -219,7 +219,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
     });
 
     // Cursor as a kinematic sphere on the z = 0 plane
-    const cursor = { p: new THREE.Vector3(999, 999, 0), prev: new THREE.Vector3(999, 999, 0), v: new THREE.Vector3(), r: small ? 1.8 : 2.4, on: false };
+    const cursor = { p: new THREE.Vector3(999, 999, 0), prev: new THREE.Vector3(999, 999, 0), v: new THREE.Vector3(), r: small ? 1.4 : 1.7, on: false };
     const ndc = new THREE.Vector2();
     const ray = new THREE.Raycaster();
     const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
@@ -374,11 +374,11 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
           const rr = a.r + cursor.r;
           if (d < rr && d > 1e-5) {
             n.divideScalar(d);
-            a.p.addScaledVector(n, rr - d);
+            a.p.addScaledVector(n, (rr - d) * 0.35);
             const vn = tmp.copy(a.v).sub(cursor.v).dot(n);
-            if (vn < 0) a.v.addScaledVector(n, -vn * 1.2);
-            a.v.addScaledVector(cursor.v, 0.04);
-            tmp.copy(cursor.v).cross(n).multiplyScalar(-0.015 / a.r);
+            if (vn < 0) a.v.addScaledVector(n, -vn * 0.55);
+            a.v.addScaledVector(cursor.v, 0.012);
+            tmp.copy(cursor.v).cross(n).multiplyScalar(-0.006 / a.r);
             a.w.add(tmp);
           }
         }
@@ -425,6 +425,7 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
     let raf = 0;
     let last = performance.now();
     let visible = true;
+    const startAt = performance.now() + 900;
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       if (!visible || document.hidden) {
@@ -433,8 +434,10 @@ export function HeroPile({ name, children }: { name: string; children?: React.Re
       }
       const dt = Math.min(1 / 30, (now - last) / 1000);
       last = now;
-      step(dt / 2);
-      step(dt / 2);
+      if (now > startAt) {
+        step(dt / 2);
+        step(dt / 2);
+      }
       render();
     };
 
