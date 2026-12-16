@@ -3,6 +3,7 @@ import { JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import './site.css';
 import { site } from '@/config/portfolio';
+import { ThemeColor } from '@/components/site/theme-color';
 
 const jetBrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' });
 
@@ -20,9 +21,8 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  themeColor: '#efefea',
-};
+// theme-color is set by the inline script below and kept in step by <ThemeColor />
+export const viewport: Viewport = {};
 
 export default function RootLayout({
   children,
@@ -35,7 +35,7 @@ export default function RootLayout({
         {/* set the saved theme before paint, so a dark visit doesn't flash light */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`,
+            __html: `(function(){var d=false;try{d=localStorage.getItem("theme")==="dark"}catch(e){}if(d)document.documentElement.dataset.theme="dark";var m=document.createElement("meta");m.name="theme-color";m.content=d?"#0e0e0d":"#fafaf7";document.head.appendChild(m)})()`,
           }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,7 +45,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className={`${jetBrains.variable} font-sans antialiased`}>{children}</body>
+      <body className={`${jetBrains.variable} font-sans antialiased`}>
+        <ThemeColor />
+        {children}
+      </body>
     </html>
   );
 }
