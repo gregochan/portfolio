@@ -1,0 +1,113 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Nav } from "@/components/site/nav";
+import { Footer } from "@/components/site/footer";
+import { PageHead } from "@/components/site/page-head";
+import { faqs, offer, otherServices, phases } from "@/config/portfolio";
+
+export const metadata: Metadata = {
+  title: "Services — Gregory Chan",
+  description:
+    "Brand and website for small and medium businesses, designed and built together, with SEO, GEO and custom tools. Plus campaigns, motion, environmental graphics and design support.",
+};
+
+export default function ServicesPage() {
+  return (
+    <main className="site">
+      <Nav />
+      <PageHead
+        title="Services"
+        lede="One designer from the first logo sketch to a website that gets found — and the small tools that keep a business running."
+      />
+
+      <section className="offer" aria-labelledby="offer-title">
+        <div className="small label">
+          <span>The main offer</span>
+          <span>(01)</span>
+        </div>
+        <div className="site-grid offer-top">
+          <h2 id="offer-title" className="serif">
+            {offer.title}
+          </h2>
+          <p className="offer-lede">{offer.lede}</p>
+        </div>
+        <ol className="site-grid parts">
+          {offer.parts.map((p, i) => (
+            <li key={p.name} className="part">
+              <div className="small part-n">0{i + 1}</div>
+              <h3>{p.name}</h3>
+              <p>{p.body}</p>
+              <ul>
+                {p.items.map((it) => (
+                  <li key={it}>{it}</li>
+                ))}
+              </ul>
+              {p.note && <p className="small part-note">{p.note}</p>}
+            </li>
+          ))}
+        </ol>
+        <div className="site-grid fit">
+          <h3 className="small">A good fit if</h3>
+          <ul>
+            {offer.fit.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+          <Link className="btn-acid fit-cta" href="/contact?need=Website">
+            Start a brand &amp; website project <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </section>
+
+      <section className="steps-sec" aria-labelledby="how-title">
+        <h2 id="how-title" className="serif sec-title">
+          How it works
+        </h2>
+        <ol className="site-grid steps-grid">
+          {phases.map((p, i) => (
+            <li key={p.name}>
+              <div className="small grey">Phase {i + 1}</div>
+              <h3>{p.name}</h3>
+              <p>{p.body}</p>
+              <div className="small grey">{p.footer}</div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="services site-grid" aria-labelledby="other-title">
+        <h2 className="serif" id="other-title">
+          Also
+        </h2>
+        <div className="small grey intro">Single-discipline projects and support, for businesses, agencies and in-house teams.</div>
+        <div className="svc">
+          {otherServices.map((s) => (
+            <div className="srow" key={s.title}>
+              <h4>{s.title}</h4>
+              <p>{s.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="faq site-grid" aria-labelledby="faq-title">
+        <h2 className="serif" id="faq-title">
+          Questions
+        </h2>
+        <div className="faq-list">
+          {faqs.map((f) => (
+            <details key={f.q}>
+              <summary>
+                {f.q}
+                <span aria-hidden="true" className="plus" />
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <Footer />
+    </main>
+  );
+}
