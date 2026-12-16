@@ -2497,3 +2497,28 @@ html:has(main.legacy),
 html:has(.legacy) {
   background-color: #0a0a0a;
 }
+
+/* Pinned sections hang from a zero-height sticky anchor instead of being a full-height sticky box.
+   iOS Safari 26 tints its top and bottom bars from fixed or sticky boxes touching the screen edges,
+   and a 100svh pinned panel touches both, so the bars turned solid off-white and stayed that way.
+   The margin keeps the pin's release point where the full-height box used to let go. */
+.site .pin {
+  position: sticky;
+  top: 0;
+  height: 0;
+  margin-bottom: 100svh;
+}
+.site .pin > .reel-stick,
+.site .process.pinned .pin > .inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100svh;
+}
+
+/* Hard stop at both ends of the page: no rubber-band bounce past the hero or the footer */
+html:has(main.site),
+html:has(main.site) body {
+  overscroll-behavior-y: none;
+}

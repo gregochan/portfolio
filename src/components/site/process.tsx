@@ -72,6 +72,7 @@ export function Process() {
       ref={section}
       style={pinned ? ({ "--n": phases.length } as React.CSSProperties) : undefined}
     >
+      <Pin on={pinned}>
       <div className="site-grid inner">
         <div className="txt">
           <div className="tags">
@@ -115,6 +116,12 @@ export function Process() {
           </div>
         </div>
       </div>
+      </Pin>
     </section>
   );
+}
+
+/** When pinned, wraps the panel in a zero-height sticky anchor (see .pin in site.css). */
+function Pin({ on, children }: { on: boolean; children: React.ReactNode }) {
+  return on ? <div className="pin">{children}</div> : <>{children}</>;
 }
