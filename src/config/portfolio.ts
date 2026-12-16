@@ -23,13 +23,12 @@ export interface Project {
 export const site = {
   name: "Gregory Chan",
   /** Canonical address of this site. */
-  url: "https://gggg.studio",
+  url: "https://gregorychan.info",
   role: "Graphic & brand designer",
   location: "Vancouver, BC",
   timeZone: "America/Vancouver",
   email: "hello@gregorychan.info",
   linkedin: "https://linkedin.com/in/gregochan",
-  archive: "https://www.gregorychan.info",
   resume: "/resume",
   availability: "Open to new projects from January 2027.",
   about:

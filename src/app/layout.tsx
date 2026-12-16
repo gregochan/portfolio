@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     description: 'Identities, packaging, campaigns and spaces, for clients in Vancouver, Hong Kong and beyond.',
     type: 'website',
     url: site.url,
-    siteName: 'gggg.studio',
+    siteName: 'Gregory Chan',
   },
 };
 
