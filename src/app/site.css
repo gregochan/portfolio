@@ -2498,23 +2498,42 @@ html:has(.legacy) {
   background-color: #0a0a0a;
 }
 
-/* Pinned sections hang from a zero-height sticky anchor instead of being a full-height sticky box.
-   iOS Safari 26 tints its top and bottom bars from fixed or sticky boxes touching the screen edges,
-   and a 100svh pinned panel touches both, so the bars turned solid off-white and stayed that way.
-   The margin keeps the pin's release point where the full-height box used to let go. */
-.site .pin {
-  position: sticky;
-  top: 0;
-  height: 0;
-  margin-bottom: 100svh;
+/* Pinned sections without sticky. iOS Safari 26 colours its top and bottom bars from fixed or sticky
+   boxes at the screen edges, and a full-screen pinned panel kept them stuck off-white. Where scroll-driven
+   animations exist (Safari 26, Chrome), the panel is an ordinary absolute box that the scroll itself slides
+   down the section, so it holds still on screen with nothing sticky for Safari to sample. Elsewhere the
+   sticky pin above still applies. */
+.site .reel {
+  --h: calc(var(--n, 3) * 100svh + 120svh);
 }
-.site .pin > .reel-stick,
-.site .process.pinned .pin > .inner {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 100svh;
+.site .process.pinned {
+  --h: calc(var(--n, 4) * 80svh + 100svh);
+}
+@keyframes pin-travel {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(var(--h) - 100dvh));
+  }
+}
+@supports (view-timeline-name: --a) {
+@media (prefers-reduced-motion: no-preference) {
+  .site .reel,
+  .site .process.pinned {
+    view-timeline-name: --pin;
+  }
+  .site .reel-stick,
+  .site .process.pinned .inner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    animation: pin-travel linear both;
+    animation-timeline: --pin;
+    animation-range: contain 0% contain 100%;
+  }
+}
 }
 
 /* Hard stop at both ends of the page: no rubber-band bounce past the hero or the footer */

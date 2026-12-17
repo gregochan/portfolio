@@ -67,7 +67,6 @@ export function Reel({ title, items }: { title: string; items: ReelItem[] }) {
   const item = items[i];
   return (
     <section className="reel" ref={ref} aria-label={title} style={{ "--n": items.length } as React.CSSProperties}>
-      <div className="pin">
       <div className="reel-stick">
         <div className="reel-top small">
           <span>{title}</span>
@@ -117,7 +116,6 @@ export function Reel({ title, items }: { title: string; items: ReelItem[] }) {
             {item.project} →
           </a>
         </div>
-      </div>
       </div>
     </section>
   );

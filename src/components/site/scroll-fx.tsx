@@ -82,13 +82,14 @@ export function ScrollFx() {
       },
       { rootMargin: "0px 0px -22% 0px", threshold: 0 },
     );
-    // anything already on screen comes in a beat after the page loads; the rest as it scrolls up
-    const first: HTMLElement[] = [];
+    // anything already on screen when the page arrives just shows: hiding it and fading it back in
+    // read as a glitch on every page change. Only what's further down slides in as it scrolls up.
     reveal.forEach((el) => {
-      if (el.getBoundingClientRect().top < window.innerHeight * 0.92) first.push(el);
-      else io.observe(el);
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.92) {
+        el.style.transition = "none";
+        el.classList.add("in");
+      } else io.observe(el);
     });
-    const t0 = window.setTimeout(() => first.forEach((el) => el.classList.add("in")), 900);
 
     const scrubs = Array.from(document.querySelectorAll<HTMLElement>("[data-scrub]"));
     let raf = 0;
@@ -124,7 +125,6 @@ export function ScrollFx() {
     window.addEventListener("resize", onScroll);
     return () => {
       io.disconnect();
-      window.clearTimeout(t0);
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
