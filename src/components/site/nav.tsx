@@ -3,6 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { GMark } from "./g-mark";
+import { MobileCta } from "./mobile-cta";
 import { site } from "@/config/portfolio";
 import { ScrollFx, Roll } from "./scroll-fx";
 
@@ -79,6 +81,7 @@ export function Nav() {
   return (
     <>
       <ScrollFx />
+      <MobileCta />
       <svg className="glass-defs" aria-hidden="true" focusable="false">
         <filter id="glass-ca" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
           <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
@@ -93,15 +96,20 @@ export function Nav() {
       </svg>
       <nav className="nav" aria-label="Main">
         <Link href="/" className="logo serif">
+          <GMark className="g-mark" />
           {site.name}
         </Link>
         <div className="links">
           {LINKS.map((l, i) => (
             <React.Fragment key={l.label}>
-              <Link href={l.href} aria-current={current(l.href)}>
+              <Link
+                href={l.href}
+                aria-current={current(l.href)}
+                className={l.href === "/contact" ? "nav-cta" : undefined}
+              >
                 <Roll text={l.label} />
               </Link>
-              {i < LINKS.length - 1 ? ", " : ""}
+              {i < LINKS.length - 2 ? ", " : ""}
             </React.Fragment>
           ))}
           {themeBtn("d")}
@@ -114,7 +122,8 @@ export function Nav() {
       {open && (
         <div className={closing ? "menu-sheet closing" : "menu-sheet"} id="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="top">
-            <span className="serif" style={{ fontSize: 22 }}>
+            <span className="serif menu-logo" style={{ fontSize: 22 }}>
+              <GMark className="g-mark" />
               {site.name}
             </span>
             <button className="menu-btn" style={{ display: "inline" }} onClick={close} autoFocus>

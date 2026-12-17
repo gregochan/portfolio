@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { site } from "@/config/portfolio";
 import { StatusBar } from "./status-bar";
+import { GMark } from "./g-mark";
 
 export function Footer({ cta = true }: { cta?: boolean }) {
   return (
@@ -21,6 +22,7 @@ export function Footer({ cta = true }: { cta?: boolean }) {
               </>
             )}
           </div>
+          <GMark className="footer-mark" title="Gregory Chan" />
           <div className="col first">
             <h5>Studio</h5>
             {site.location}
