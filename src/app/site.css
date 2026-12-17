@@ -3051,3 +3051,22 @@ html:has(main.site) body {
     grid-row: 1;
   }
 }
+
+/* Chromium: the lens magnifies and fringes what's under it (SVG filter #lens in the nav).
+   Safari can't filter a backdrop through SVG, so it keeps the frosted glass with coloured rim fringes. */
+@media (hover: hover) and (pointer: fine) {
+  .cursor.grow span {
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+      inset 1.5px 0 1.5px -0.5px rgba(255, 40, 80, 0.35),
+      inset -1.5px 0 1.5px -0.5px rgba(40, 120, 255, 0.35),
+      inset 0 3px 5px -2px rgba(255, 255, 255, 0.7),
+      inset 0 -4px 8px -4px rgba(10, 10, 10, 0.12),
+      0 6px 18px -6px rgba(10, 10, 10, 0.3);
+  }
+  .chromium .cursor.grow span {
+    background: rgba(255, 255, 255, 0.03);
+    -webkit-backdrop-filter: url(#lens) saturate(1.4) brightness(1.04);
+    backdrop-filter: url(#lens) saturate(1.4) brightness(1.04);
+  }
+}
