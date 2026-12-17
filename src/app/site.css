@@ -9,7 +9,8 @@
   --brg: #0b3d2a;
   --brg-deep: #082b1e;
   --cream: #f3f1e6;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.4 0 0 0 -0.17'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* fine film grain: light and dark specks at an even, low strength, so it reads as texture, not dirt */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  0 0 0 0 0.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
   --grey: #8b8b85;
   --line: rgba(10, 10, 10, 0.16);
   --line-strong: rgba(10, 10, 10, 0.35);
@@ -97,7 +98,7 @@
   padding: 10px 14px;
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   border-radius: 16px;
   background: var(--glass);
   -webkit-backdrop-filter: blur(18px) saturate(1.8);
@@ -2667,18 +2668,37 @@ html:has(main.site) body {
 
 /* desktop nav: Contact is the one thing to do, so it's a lime pill */
 .nav .links a.nav-cta {
+  display: inline-block;
   margin-left: 10px;
+  box-shadow:
+    0 0 0 1px rgba(238, 255, 5, 0.35),
+    0 6px 22px -6px rgba(200, 235, 0, 0.75);
   padding: 5px 14px 6px;
   border-radius: 999px;
   background: var(--acid);
   color: #0a0a0a;
   text-decoration: none;
-  transition: background-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.25s ease;
 }
 .nav .links a.nav-cta[aria-current="page"],
 .nav .links a.nav-cta:hover {
   background: var(--brg);
   color: var(--cream);
+  box-shadow:
+    0 0 0 1px rgba(11, 61, 42, 0.4),
+    0 8px 26px -6px rgba(11, 61, 42, 0.6);
+}
+@media (min-width: 768px) {
+  .nav .links {
+    display: flex;
+    align-items: center;
+  }
+}
+.nav .links,
+.nav .logo {
+  line-height: 1;
 }
 .nav .links a.nav-cta .roll {
   box-shadow: none;

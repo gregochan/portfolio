@@ -109,7 +109,7 @@ export function Nav() {
               >
                 <Roll text={l.label} />
               </Link>
-              {i < LINKS.length - 2 ? ", " : ""}
+              {i < LINKS.length - 2 ? <span className="sep" aria-hidden="true">,&nbsp;</span> : null}
             </React.Fragment>
           ))}
           {themeBtn("d")}
