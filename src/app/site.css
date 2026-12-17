@@ -2579,6 +2579,10 @@ html:has(main.site) {
 html[data-theme="dark"]:has(main.site) {
   background-color: #0e0e0d;
 }
+html.at-foot:has(main.site),
+html.at-foot[data-theme="dark"]:has(main.site) {
+  background-color: #082b1e;
+}
 html:has(main.legacy),
 html:has(.legacy) {
   background-color: #0a0a0a;

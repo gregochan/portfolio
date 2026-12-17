@@ -64,6 +64,14 @@ export function Reel({ title, items }: { title: string; items: ReelItem[] }) {
     };
   }, [items.length]);
 
+  // Safari can judge the moved panel off screen and pause its muted videos: keep the current one playing
+  React.useEffect(() => {
+    const v = ref.current?.querySelectorAll<HTMLVideoElement>(".reel-card video");
+    v?.forEach((el) => {
+      if (el.classList.contains("on") && el.paused) el.play().catch(() => {});
+    });
+  }, [i]);
+
   const item = items[i];
   return (
     <section className="reel" ref={ref} aria-label={title} style={{ "--n": items.length } as React.CSSProperties}>

@@ -1368,7 +1368,10 @@ export function WarpCarousel({
       inView = ents.some((e) => e.isIntersecting);
       setVisible(inView && document.visibilityState === "visible");
     });
-    io.observe(wrap);
+    // Watch the surrounding section, not the canvas: inside a pinned panel that the scroll moves with a
+    // scroll-driven animation, Safari measures the canvas at its unmoved spot, calls it off screen and the
+    // carousel froze on an old card. The section's own box is in view for the whole pin.
+    io.observe(wrap.closest("section") ?? wrap);
     const onVis = () => setVisible(inView && document.visibilityState === "visible");
     document.addEventListener("visibilitychange", onVis);
 
