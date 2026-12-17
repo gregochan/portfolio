@@ -2643,21 +2643,26 @@ html:has(main.site) body {
   transform: translateY(-0.04em);
 }
 /* in the footer it signs off the page, big and lime, in the gap beside the call to action */
+/* it signs off at the right edge, level with the call to action; Studio and Connect move in a column */
 .site .footer-mark {
-  grid-column: 7 / 9;
-  justify-self: center;
+  grid-column: 11 / 13;
+  grid-row: 1;
+  justify-self: end;
   align-self: start;
-  height: 168px;
+  margin-top: 4px;
+  height: 150px;
   width: auto;
   color: var(--acid);
   transform: rotate(-6deg);
 }
 @media (max-width: 767px) {
+  /* on phones it sits at the right, level with the Get in touch button */
   .site .footer-mark {
+    grid-row: auto;
     grid-column: 1 / -1;
-    justify-self: start;
-    height: 84px;
-    margin-top: 44px;
+    justify-self: end;
+    height: 72px;
+    margin-top: -62px;
   }
 }
 
@@ -3030,5 +3035,19 @@ html:has(main.site) body {
     font-size: 24px;
     font-weight: 400;
     letter-spacing: -0.02em;
+  }
+}
+
+@media (min-width: 768px) {
+  .footer .site-grid > .cta {
+    grid-row: 1;
+  }
+  .footer .col.first {
+    grid-column: 7 / 9;
+    grid-row: 1;
+  }
+  .footer .col:not(.first) {
+    grid-column: 9 / 11;
+    grid-row: 1;
   }
 }
