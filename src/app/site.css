@@ -1785,16 +1785,56 @@ a:focus-visible .roll-b .l {
   box-shadow: inset 0 -1px 0 currentColor;
 }
 
-/* ---------------- SCROLL REVEALS ---------------- */
+/* ---------------- SCROLL REVEALS ----------------
+   ScrollFx gives each element a role (data-reveal) and a delay (--d), then adds .in.
+   One easing family throughout (a strong ease-out), different moves per role. */
 .fx .site [data-reveal] {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   opacity: 0;
-  transform: translateY(44px);
+  transform: translateY(20px);
   transition:
-    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.2s + var(--i, 0) * 90ms),
-    transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) calc(0.2s + var(--i, 0) * 90ms);
+    opacity 0.55s var(--ease) var(--d, 0ms),
+    transform 0.75s var(--ease) var(--d, 0ms),
+    clip-path 0.9s var(--ease) var(--d, 0ms);
+}
+/* headings rise out of a mask: the clip opens upward as the line lifts */
+.fx .site [data-reveal="title"] {
+  opacity: 1;
+  transform: translateY(0.45em);
+  clip-path: inset(100% 0 -25% 0);
+}
+/* rows slide in from the left edge they're aligned to */
+.fx .site [data-reveal="row"] {
+  transform: translateX(-28px);
+}
+/* labels and small print are decoration: they fade in place */
+.fx .site [data-reveal="fade"] {
+  transform: none;
+}
+/* pictures open like a curtain, settling as they do */
+.fx .site [data-reveal="image"] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(100% 0 0 0);
+}
+.fx .site [data-reveal="image"] img {
+  transform: scale(1.08);
+  transition: transform 1.2s var(--ease) var(--d, 0ms);
+}
+.fx .site [data-reveal="num"] .num-v {
+  font-variant-numeric: tabular-nums;
 }
 .fx .site [data-reveal].in {
   opacity: 1;
+  transform: none;
+}
+.fx .site [data-reveal="title"].in {
+  clip-path: inset(-25% 0 -25% 0);
+}
+.fx .site [data-reveal="image"].in {
+  clip-path: inset(0);
+}
+.fx .site [data-reveal="image"].in img {
   transform: none;
 }
 /* cards straighten up from a bend as they come in */
@@ -2439,12 +2479,58 @@ html[data-theme="dark"] .site :is(.statement, .offer, .status, .menu-sheet, .foo
   background-image: var(--grain), radial-gradient(60% 80% at 12% 10%, rgba(170, 210, 60, 0.32), transparent 70%),
     radial-gradient(50% 70% at 92% 100%, rgba(120, 180, 50, 0.28), transparent 70%);
 }
+/* the offer gets the statement's light: the same pools and a band that draws as it scrolls past */
+.site .offer {
+  position: relative;
+  overflow: hidden;
+  background-image: var(--grain), radial-gradient(55% 40% at 88% 6%, rgba(170, 210, 60, 0.3), transparent 70%),
+    radial-gradient(60% 45% at 6% 96%, rgba(120, 180, 50, 0.26), transparent 70%);
+}
+/* the band stays at the top, behind the label and heading, not stretched down the whole box */
+.site .offer .ribbon {
+  height: min(720px, 80svh);
+  bottom: auto;
+}
+.site .offer > :not(.ribbon) {
+  position: relative;
+  z-index: 1;
+}
+/* a slow drifting glow on the green sections, so the light feels alive rather than printed.
+   Transform-only on its own layer, so it costs nothing per frame. */
+.site :is(.statement, .offer, .footer) {
+  isolation: isolate;
+}
+.site :is(.statement, .offer, .footer)::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(28% 32% at 30% 35%, rgba(200, 240, 40, 0.16), transparent 70%),
+    radial-gradient(24% 30% at 72% 68%, rgba(243, 230, 190, 0.09), transparent 70%);
+  animation: glow-drift 26s ease-in-out infinite alternate;
+}
+.site .footer {
+  position: relative;
+}
+@keyframes glow-drift {
+  0% {
+    transform: translate(-6%, -4%) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate(5%, 3%) rotate(8deg) scale(1.12);
+  }
+  100% {
+    transform: translate(-2%, 6%) rotate(-6deg) scale(1.04);
+  }
+}
 /* the ribbon becomes a blurred band of light behind the words */
-.site .statement .ribbon {
+.site :is(.statement, .offer) .ribbon {
   filter: blur(26px);
   opacity: 0.5;
 }
-.site .statement .ribbon path {
+.site :is(.statement, .offer) .ribbon path {
   stroke: var(--acid);
   stroke-width: 80;
   filter: none;

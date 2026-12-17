@@ -11,33 +11,78 @@ import { usePathname } from "next/navigation";
  *      "through": 0 entering, 1 leaving
  *      "pin": progress through a tall section with a sticky child
  */
-const REVEAL = [
-  ".statement .big",
-  ".statement .label",
-  ".wp-head h1",
-  ".wp-head .lede",
-  ".services h2",
-  ".services .intro",
-  ".svc .srow",
-  ".process h2",
-  ".sec-title",
-  ".offer > *",
-  ".part",
-  ".fit li",
-  ".steps-grid > *",
-  ".faq h2",
-  ".faq-list details",
-  ".story-label",
-  ".story-text > *",
-  ".clients-head > *",
-  ".clients li",
-  ".num",
-  ".about-cta > *",
-  ".contact-side > *",
-  ".cform",
-  ".moretile",
-  ".footer .cta",
-].join(",");
+/**
+ * What reveals, and how. Each role moves differently so a page doesn't read as one effect on repeat
+ * (the choreography skill's lead / support / decoration split):
+ *  - title:  headings rise out of a mask
+ *  - rise:   paragraphs and blocks lift a little and fade in
+ *  - row:    list rows slide in from the left, one after another
+ *  - fade:   small labels just fade, no movement
+ *  - num:    figures rise and count up
+ *  - image:  pictures open like a curtain (case studies set data-reveal="image" themselves)
+ * The first role a selector matches wins.
+ */
+const ROLES: [string, string[]][] = [
+  [
+    "title",
+    [
+      ".wp-head h1",
+      ".statement .big",
+      ".services h2",
+      ".process h2",
+      ".sec-title",
+      ".offer-top h2",
+      ".faq h2",
+      ".clients-head h2",
+      ".about-cta-line",
+      ".footer .cta",
+    ],
+  ],
+  ["fade", [".statement .label", ".offer .label", ".story-label", ".clients-head p", ".services .intro", ".fit h3"]],
+  ["row", [".svc .srow", ".fit li", ".faq-list details", ".clients li"]],
+  ["num", [".num"]],
+  [
+    "rise",
+    [
+      ".wp-head .lede",
+      ".offer-lede",
+      ".part",
+      ".fit-cta",
+      ".steps-grid > *",
+      ".story-text > *",
+      ".about-cta > :not(.about-cta-line)",
+      ".contact-side > *",
+      ".cform",
+      ".moretile",
+    ],
+  ],
+];
+const REVEAL = ROLES.flatMap(([, sel]) => sel).join(",");
+
+/** Gaps between items that come in together: they shrink down the group, so it reads as a wave. */
+const GAPS = [0, 90, 75, 60, 50, 42, 36, 30];
+const delayAt = (j: number) => GAPS.slice(0, j + 1).reduce((t, g) => t + g, 0) + Math.max(0, j - 7) * 26;
+
+/** Counts a figure like "1,000+" or "2017" up to its value. */
+function countUp(el: HTMLElement) {
+  const v = el.querySelector<HTMLElement>(".num-v");
+  const m = v?.textContent?.match(/^(\D*)([\d,]+)(.*)$/);
+  if (!v || !m) return;
+  const final = v.textContent!;
+  const target = parseInt(m[2].replace(/,/g, ""), 10);
+  const year = target >= 1900 && target <= 2100;
+  const from = year ? target - 12 : 0;
+  const fmt = (n: number) => m[1] + (m[2].includes(",") ? n.toLocaleString("en-US") : String(n)) + m[3];
+  const t0 = performance.now();
+  const step = (t: number) => {
+    const k = Math.min(1, (t - t0) / 1100);
+    const e = 1 - Math.pow(1 - k, 3);
+    v.textContent = k < 1 ? fmt(Math.round(from + (target - from) * e)) : final;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  v.setAttribute("aria-label", final);
+  requestAnimationFrame(step);
+}
 
 const SCRUB = ".card";
 
@@ -51,15 +96,12 @@ export function ScrollFx() {
     if (reduced) return;
     root.classList.add("fx");
 
+    // document order, so a reveal can always bring in what sits above it first
     const reveal = Array.from(document.querySelectorAll<HTMLElement>(`${REVEAL},[data-reveal]`));
-    // stagger siblings that enter together
-    const seen = new Map<Element, number>();
     for (const el of reveal) {
-      if (!el.hasAttribute("data-reveal")) el.setAttribute("data-reveal", "");
-      const parent = el.parentElement!;
-      const i = seen.get(parent) ?? 0;
-      seen.set(parent, i + 1);
-      el.style.setProperty("--i", String(Math.min(i, 6)));
+      if (el.getAttribute("data-reveal")) continue;
+      const role = ROLES.find(([, sel]) => sel.some((q) => el.matches(q)))?.[0] ?? "rise";
+      el.setAttribute("data-reveal", role);
     }
     document.querySelectorAll<HTMLElement>(SCRUB).forEach((el) => {
       if (!el.hasAttribute("data-scrub")) el.setAttribute("data-scrub", "enter");
@@ -71,23 +113,39 @@ export function ScrollFx() {
       return;
     }
 
+    const index = new Map(reveal.map((el, i) => [el, i]));
+    const shown = new Set<HTMLElement>();
+    const show = (el: HTMLElement, delay: number) => {
+      shown.add(el);
+      io.unobserve(el);
+      el.style.setProperty("--d", `${delay}ms`);
+      el.classList.add("in");
+      if (el.dataset.reveal === "num") window.setTimeout(() => countUp(el), delay);
+    };
+    // Reveal everything up to the furthest element that just came in, in reading order:
+    // nothing appears before the content above it.
+    const bring = (upTo: number) => {
+      let j = 0;
+      for (let i = 0; i <= upTo; i++) {
+        const el = reveal[i];
+        if (!shown.has(el)) show(el, delayAt(j++));
+      }
+    };
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            e.target.classList.add("in");
-            io.unobserve(e.target);
-          }
-        }
+        let far = -1;
+        for (const e of entries) if (e.isIntersecting) far = Math.max(far, index.get(e.target as HTMLElement) ?? -1);
+        if (far >= 0) bring(far);
       },
-      { rootMargin: "0px 0px -22% 0px", threshold: 0 },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0 },
     );
     // anything already on screen when the page arrives just shows: hiding it and fading it back in
-    // read as a glitch on every page change. Only what's further down slides in as it scrolls up.
+    // read as a glitch on every page change. Only what's further down comes in as it scrolls up.
     reveal.forEach((el) => {
       if (el.getBoundingClientRect().top < window.innerHeight * 0.92) {
         el.style.transition = "none";
         el.classList.add("in");
+        shown.add(el);
       } else io.observe(el);
     });
 
@@ -98,12 +156,11 @@ export function ScrollFx() {
       const vh = window.innerHeight;
       // at the very bottom, nothing below can reach the trigger line: show what's on screen
       if (window.scrollY + vh >= document.documentElement.scrollHeight - 4) {
-        for (const el of reveal) {
-          if (!el.classList.contains("in") && el.getBoundingClientRect().top < vh) {
-            el.classList.add("in");
-            io.unobserve(el);
-          }
-        }
+        let far = -1;
+        reveal.forEach((el, i) => {
+          if (!shown.has(el) && el.getBoundingClientRect().top < vh) far = i;
+        });
+        if (far >= 0) bring(far);
       }
       for (const el of scrubs) {
         const r = el.getBoundingClientRect();

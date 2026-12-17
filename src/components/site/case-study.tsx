@@ -7,7 +7,7 @@ import { caseStudies, type Shot } from "@/config/case-studies";
 
 function Figure({ s, priority, sizes }: { s: Shot; priority?: boolean; sizes?: string }) {
   return (
-    <figure className={`cs-shot ${s.size}`} data-reveal="">
+    <figure className={`cs-shot ${s.size}`} data-reveal="image">
       <div className="cs-img" style={{ aspectRatio: s.ratio ?? `${s.w} / ${s.h}` }}>
         <Image
           src={s.src}
