@@ -10,7 +10,7 @@
   --brg-deep: #082b1e;
   --cream: #f3f1e6;
   /* fine film grain: light and dark specks at an even, low strength, so it reads as texture, not dirt */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  0 0 0 0 0.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  0 0 0 0 0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
   --grey: #8b8b85;
   --line: rgba(10, 10, 10, 0.16);
   --line-strong: rgba(10, 10, 10, 0.35);
@@ -2911,34 +2911,49 @@ html:has(main.site) body {
   }
   .cursor span {
     position: absolute;
-    left: -5px;
-    top: -5px;
-    width: 10px;
-    height: 10px;
+    left: 0;
+    top: 0;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     background: #fff;
     opacity: 0;
-    transform: scale(1);
+    transform: translate(-50%, -50%);
     transition:
-      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-      background-color 0.2s ease,
-      box-shadow 0.2s ease,
+      width 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      height 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.25s ease,
+      box-shadow 0.25s ease,
       opacity 0.2s ease;
   }
   .cursor.on span {
     opacity: 1;
   }
-  /* over something clickable it opens into a thin ring, so it doesn't recolour what it's over */
+  /* over something clickable it becomes a small glass lens: it frosts and brightens what's under it.
+     Glass needs normal blending, so the inverting dot switches off while it's grown. */
+  .cursor.grow {
+    mix-blend-mode: normal;
+  }
   .cursor.grow span {
-    transform: scale(4.4);
-    background-color: transparent;
-    box-shadow: inset 0 0 0 0.32px #fff;
+    width: 58px;
+    height: 58px;
+    background: rgba(255, 255, 255, 0.04);
+    -webkit-backdrop-filter: blur(0.6px) saturate(1.7) brightness(1.06);
+    backdrop-filter: blur(0.6px) saturate(1.7) brightness(1.06);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+      inset 0 0 0 1.5px rgba(10, 10, 10, 0.06),
+      inset 0 3px 5px -2px rgba(255, 255, 255, 0.7),
+      inset 0 -4px 8px -4px rgba(10, 10, 10, 0.12),
+      0 6px 18px -6px rgba(10, 10, 10, 0.3);
   }
   .cursor.press span {
-    transform: scale(0.7);
+    width: 10px;
+    height: 10px;
   }
   .cursor.grow.press span {
-    transform: scale(3.8);
+    width: 50px;
+    height: 50px;
   }
   .cursor.hide span {
     opacity: 0;
