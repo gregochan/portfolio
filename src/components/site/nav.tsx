@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GMark } from "./g-mark";
 import { MobileCta } from "./mobile-cta";
+import { Cursor } from "./cursor";
 import { site } from "@/config/portfolio";
 import { ScrollFx, Roll } from "./scroll-fx";
 
@@ -82,6 +83,7 @@ export function Nav() {
     <>
       <ScrollFx />
       <MobileCta />
+      <Cursor />
       <svg className="glass-defs" aria-hidden="true" focusable="false">
         <filter id="glass-ca" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
           <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />

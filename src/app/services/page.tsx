@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Nav } from "@/components/site/nav";
 import { Footer } from "@/components/site/footer";
 import { PageHead } from "@/components/site/page-head";
-import { Ribbon } from "@/components/site/scroll-pieces";
 import { faqs, offer, otherServices, phases } from "@/config/portfolio";
 
 export const metadata: Metadata = {
@@ -22,7 +21,10 @@ export default function ServicesPage() {
       />
 
       <section className="offer" aria-labelledby="offer-title" data-scrub="through">
-        <Ribbon />
+        <div className="orbs" aria-hidden="true">
+          <span />
+          <span />
+        </div>
         <div className="small label">
           <span>The main offer</span>
           <span>(01)</span>
