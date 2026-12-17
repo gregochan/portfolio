@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Nav } from "@/components/site/nav";
 import { Footer } from "@/components/site/footer";
 import { PageHead } from "@/components/site/page-head";
+import { GMark } from "@/components/site/g-mark";
 import { faqs, offer, otherServices, phases } from "@/config/portfolio";
 
 export const metadata: Metadata = {
@@ -57,11 +58,20 @@ export default function ServicesPage() {
               <li key={f}>{f}</li>
             ))}
           </ul>
-          <Link className="btn-acid fit-cta" href="/contact?need=Website">
-            Start a brand &amp; website project <span aria-hidden="true">→</span>
-          </Link>
         </div>
       </section>
+
+      {/* the offer's call to action: a scrolling band under the green box, the whole bar one link */}
+      <Link className="cta-band" href="/contact?need=Website" aria-label="Start a brand and website project">
+        <span className="cta-track" aria-hidden="true">
+          {Array.from({ length: 8 }, (_, k) => (
+            <span className="cta-item" key={k}>
+              Start a brand &amp; website project <span className="cta-arrow">→</span>
+              <GMark className="cta-g" />
+            </span>
+          ))}
+        </span>
+      </Link>
 
       <section className="steps-sec" aria-labelledby="how-title">
         <h2 id="how-title" className="serif sec-title">

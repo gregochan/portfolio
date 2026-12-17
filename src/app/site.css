@@ -2886,12 +2886,6 @@ html:has(main.site) body {
   .fit ul li::before {
     top: 14px;
   }
-  .site .fit-cta {
-    grid-column: 4 / 13;
-    grid-row: 2;
-    justify-self: start;
-    align-self: start;
-  }
 }
 
 /* ---------------- CURSOR ---------------- */
@@ -2953,5 +2947,73 @@ html:has(main.site) body {
 @media (prefers-reduced-motion: reduce) {
   .cursor span {
     transition: opacity 0.2s ease;
+  }
+}
+
+/* ---------------- SERVICES: call-to-action band ----------------
+   A lime bar under the green offer with the ask scrolling across it, the G between each repeat.
+   Two copies of the track move by half its width, so the loop never shows a seam. */
+.site .cta-band {
+  display: block;
+  overflow: hidden;
+  background: var(--acid);
+  color: #0a0a0a;
+  border-bottom: 1px solid rgba(10, 10, 10, 0.12);
+  text-decoration: none;
+  padding: 26px 0 28px;
+}
+.site .cta-track {
+  display: flex;
+  width: max-content;
+  animation: cta-marquee 38s linear infinite;
+}
+.site .cta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding-right: 0.6em;
+  font-size: clamp(30px, 4.4vw, 64px);
+  font-weight: 350;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.site .cta-arrow {
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.site .cta-g {
+  height: 0.9em;
+  width: auto;
+  margin-left: 0.35em;
+  color: var(--brg);
+  transform: rotate(-6deg);
+}
+.site .cta-band:hover .cta-track {
+  animation-play-state: paused;
+}
+.site .cta-band:hover .cta-arrow {
+  transform: translateX(0.18em);
+}
+.site .cta-band:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -6px;
+}
+@keyframes cta-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site .cta-track {
+    animation: none;
+  }
+}
+@media (max-width: 767px) {
+  .fit h3 {
+    grid-column: 1 / -1;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
   }
 }
