@@ -62,9 +62,6 @@ export default function AboutPage() {
           <Link className="btn-acid" href="/contact">
             Work with me <span aria-hidden="true">→</span>
           </Link>
-          <Link className="u small" href={site.resume}>
-            Full résumé
-          </Link>
         </div>
       </section>
 

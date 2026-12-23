@@ -33,11 +33,7 @@ export function Footer({ cta = true }: { cta?: boolean }) {
             <h5>Connect</h5>
             <a className="u" href={site.linkedin} target="_blank" rel="noopener">
               LinkedIn
-            </a>{" "}
-            ·{" "}
-            <Link className="u" href={site.resume}>
-              Résumé
-            </Link>
+            </a>
             <br />
             <a className="u" href={`mailto:${site.email}`}>
               {site.email}
