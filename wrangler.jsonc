@@ -12,5 +12,17 @@
   // Image optimization for next/image (https://opennext.js.org/cloudflare/howtos/image)
   "images": {
     "binding": "IMAGES"
-  }
+  },
+  // Contact form enquiries are saved here (the table is created on first use)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gregory_portfolio",
+      "database_id": "5842bd89-06bf-4fb8-b8e7-6cc8e8af5397"
+    }
+  ],
+  // Emails each new enquiry through Cloudflare Email Routing, to a verified destination address
+  "send_email": [{ "name": "NOTIFY" }],
+  // Keep variables set in the Cloudflare dashboard (CONTACT_TO, CONTACT_FROM) on every deploy
+  "keep_vars": true
 }
