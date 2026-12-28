@@ -53,6 +53,10 @@ html:has(main.consult) {
   color: var(--ink);
 }
 .consult section[id] {
+  /* stop past the section's top padding, with the heading 44px below the bar */
+  scroll-margin-top: calc(var(--bar) + 44px - var(--gap));
+}
+.consult .consult-example[id] {
   scroll-margin-top: var(--bar);
 }
 .consult h2 {
@@ -793,6 +797,9 @@ html:has(main.consult) {
   }
   .map figcaption p {
     min-height: 5.2em;
+  }
+  .consult.zh .map figcaption p {
+    min-height: 4.8em;
   }
   .consult-faq dl {
     grid-template-columns: 1fr;
