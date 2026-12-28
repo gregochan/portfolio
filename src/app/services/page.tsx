@@ -73,7 +73,12 @@ export default function ServicesPage() {
         </span>
       </Link>
 
-      <section className="steps-sec" aria-labelledby="how-title">
+      <div className="sv-block">
+        <div className="sv-label small">
+          <span>The process</span>
+          <span>(02)</span>
+        </div>
+        <section className="steps-sec" aria-labelledby="how-title">
         <h2 id="how-title" className="serif sec-title">
           How it works
         </h2>
@@ -89,7 +94,14 @@ export default function ServicesPage() {
         </ol>
       </section>
 
-      <section className="services site-grid" aria-labelledby="other-title">
+      </div>
+
+      <div className="sv-block alt">
+        <div className="sv-label small">
+          <span>Single services</span>
+          <span>(03)</span>
+        </div>
+        <section className="services site-grid" aria-labelledby="other-title">
         <h2 className="serif" id="other-title">
           Also
         </h2>
@@ -104,7 +116,14 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="faq site-grid" aria-labelledby="faq-title">
+      </div>
+
+      <div className="sv-block">
+        <div className="sv-label small">
+          <span>Questions & answers</span>
+          <span>(04)</span>
+        </div>
+        <section className="faq site-grid" aria-labelledby="faq-title">
         <h2 className="serif" id="faq-title">
           Questions
         </h2>
@@ -120,6 +139,7 @@ export default function ServicesPage() {
           ))}
         </div>
       </section>
+      </div>
 
       <Footer />
     </main>

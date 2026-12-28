@@ -3224,3 +3224,42 @@ html:has(main.site) body {
     transition: color 0.3s;
   }
 }
+
+/* Services: the sections after the offer, each opened by a numbered label on a strong rule,
+   with "Also" on its own tinted band so the three read as separate chapters */
+.sv-block {
+  padding: 120px 0;
+}
+.sv-block + .sv-block {
+  padding-top: 120px;
+}
+.sv-block.alt {
+  background: var(--paper);
+}
+.sv-label {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 var(--m);
+  padding-top: 14px;
+  border-top: 1px solid var(--line-strong);
+  color: var(--ink-soft);
+}
+.site .sv-block > .steps-sec,
+.site .sv-block > .services,
+.site .sv-block > .faq {
+  padding-top: 64px;
+  padding-bottom: 0;
+}
+@media (max-width: 767px) {
+  .sv-block {
+    padding: 72px 0;
+  }
+  .sv-block + .sv-block {
+    padding-top: 72px;
+  }
+  .site .sv-block > .steps-sec,
+  .site .sv-block > .services,
+  .site .sv-block > .faq {
+    padding-top: 40px;
+  }
+}
