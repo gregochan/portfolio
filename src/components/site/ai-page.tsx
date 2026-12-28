@@ -74,7 +74,7 @@ export function AiPage({ c }: { c: AiCopy }) {
   };
 
   return (
-    <main id="top" className={`adv${zh ? " zh" : ""}`} lang={zh ? "zh-Hant" : "en"}>
+    <main id="top" className={`consult${zh ? " zh" : ""}`} lang={zh ? "zh-Hant" : "en"}>
       {zh && (
         <link
           rel="stylesheet"
@@ -86,22 +86,22 @@ export function AiPage({ c }: { c: AiCopy }) {
 
       <AiHeader c={c} />
 
-      <section className="adv-hero adv-in">
+      <section className="consult-hero consult-in">
         <h1>{lines(c.h1)}</h1>
         <div>
           <p>{c.intro}</p>
-          <a className="adv-btn" href="#contact">
+          <a className="consult-btn" href="#contact">
             {c.cta}
           </a>
         </div>
       </section>
 
-      <section className="adv-in adv-example" id="example" aria-label={c.map.title}>
+      <section className="consult-in consult-example" id="example" aria-label={c.map.title}>
         <AiMap m={c.map} />
       </section>
 
-      <section className="adv-letter" id="about" aria-labelledby="about-t">
-        <div className="adv-in">
+      <section className="consult-letter" id="about" aria-labelledby="about-t">
+        <div className="consult-in">
           <h2 id="about-t">{c.letter.title}</h2>
           <div>
             {c.letter.paras.map((p) => (
@@ -115,8 +115,8 @@ export function AiPage({ c }: { c: AiCopy }) {
         </div>
       </section>
 
-      <section className="adv-how" id="how" aria-labelledby="how-t">
-        <div className="adv-in">
+      <section className="consult-how" id="how" aria-labelledby="how-t">
+        <div className="consult-in">
           <h2 id="how-t">{c.how.title}</h2>
           <table>
             <thead>
@@ -139,8 +139,8 @@ export function AiPage({ c }: { c: AiCopy }) {
         </div>
       </section>
 
-      <section className="adv-prices" id="prices" aria-labelledby="prices-t">
-        <div className="adv-in">
+      <section className="consult-prices" id="prices" aria-labelledby="prices-t">
+        <div className="consult-in">
           <h2 id="prices-t">{c.compare.title}</h2>
           <table>
             <thead>
@@ -167,7 +167,7 @@ export function AiPage({ c }: { c: AiCopy }) {
                 <td />
                 {c.compare.names.map((n, i) => (
                   <td key={n}>
-                    <a className="adv-btn" href="#contact" data-interest={c.form.options[i].value} aria-label={`${c.compare.ask}: ${n}`}>
+                    <a className="consult-btn" href="#contact" data-interest={c.form.options[i].value} aria-label={`${c.compare.ask}: ${n}`}>
                       {c.compare.ask}
                     </a>
                   </td>
@@ -175,24 +175,24 @@ export function AiPage({ c }: { c: AiCopy }) {
               </tr>
             </tfoot>
           </table>
-          <p className="adv-note">{c.compare.note}</p>
+          <p className="consult-note">{c.compare.note}</p>
         </div>
       </section>
 
-      <section className="adv-band" aria-labelledby="band-t">
-        <div className="adv-in">
+      <section className="consult-band" aria-labelledby="band-t">
+        <div className="consult-in">
           <h2 id="band-t">{lines(c.band.title)}</h2>
           <div>
             <p>{c.band.body}</p>
-            <a className="adv-btn" href="#contact">
+            <a className="consult-btn" href="#contact">
               {c.cta}
             </a>
           </div>
         </div>
       </section>
 
-      <section className="adv-faq" id="faq" aria-labelledby="faq-t">
-        <div className="adv-in">
+      <section className="consult-faq" id="faq" aria-labelledby="faq-t">
+        <div className="consult-in">
           <h2 id="faq-t">{c.faqTitle}</h2>
           <dl>
             {c.faqs.map((f) => (
@@ -207,7 +207,7 @@ export function AiPage({ c }: { c: AiCopy }) {
 
       <AiContact c={c} />
 
-      <footer className="adv-foot adv-in">
+      <footer className="consult-foot consult-in">
         <span>
           © {new Date().getFullYear()} {site.name}
         </span>

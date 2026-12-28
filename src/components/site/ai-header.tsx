@@ -36,26 +36,26 @@ export function AiHeader({ c }: { c: AiCopy }) {
   }, [open]);
 
   return (
-    <header className={`adv-bar${open ? " open" : ""}`}>
-      <div className="adv-in">
-        <a href="#top" className="adv-name" onClick={() => setOpen(false)}>
+    <header className={`consult-bar${open ? " open" : ""}`}>
+      <div className="consult-in">
+        <a href="#top" className="consult-name" onClick={() => setOpen(false)}>
           <strong>{c.brand}</strong>
           <span>{site.name}</span>
         </a>
-        <nav id="adv-nav">
+        <nav id="consult-nav">
           {c.sections.map((s) => (
             <a key={s.id} href={`#${s.id}`} aria-current={here === s.id ? "location" : undefined} onClick={() => setOpen(false)}>
               {s.label}
             </a>
           ))}
         </nav>
-        <Link href={c.other.href} hrefLang={other} lang={other} className="adv-lang">
+        <Link href={c.other.href} hrefLang={other} lang={other} className="consult-lang">
           {c.other.label}
         </Link>
-        <a href="#contact" className="adv-btn" onClick={() => setOpen(false)}>
+        <a href="#contact" className="consult-btn" onClick={() => setOpen(false)}>
           {c.ctaShort}
         </a>
-        <button type="button" className="adv-menu" aria-expanded={open} aria-controls="adv-nav" onClick={() => setOpen(!open)}>
+        <button type="button" className="consult-menu" aria-expanded={open} aria-controls="consult-nav" onClick={() => setOpen(!open)}>
           {open ? c.close : c.menu}
         </button>
       </div>

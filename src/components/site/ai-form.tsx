@@ -67,8 +67,8 @@ export function AiContact({ c }: { c: AiCopy }) {
 
   return (
     <>
-      <section className="adv-ask" aria-labelledby="ask-t">
-        <div className="adv-in">
+      <section className="consult-ask" aria-labelledby="ask-t">
+        <div className="consult-in">
           <h2 id="ask-t">{c.ask.title}</h2>
           <div>
             <ul>
@@ -85,14 +85,14 @@ export function AiContact({ c }: { c: AiCopy }) {
         </div>
       </section>
 
-      <section className="adv-contact adv-in" id="contact" aria-labelledby="contact-t">
+      <section className="consult-contact consult-in" id="contact" aria-labelledby="contact-t">
         <div>
           <h2 id="contact-t">{f.title}</h2>
           <p>{f.lede}</p>
           <a href={`mailto:${site.email}`}>{site.email}</a>
         </div>
         {state === "sent" ? (
-          <div className="adv-done" role="status">
+          <div className="consult-done" role="status">
             <h3>{f.done}</h3>
             <p>{f.doneBody}</p>
           </div>
@@ -125,17 +125,17 @@ export function AiContact({ c }: { c: AiCopy }) {
               </select>
             </label>
             {/* left empty by people; bots tend to fill it */}
-            <label className="adv-hp" aria-hidden="true">
+            <label className="consult-hp" aria-hidden="true">
               Leave this empty
               <input name="company_url" tabIndex={-1} autoComplete="off" />
             </label>
             {state === "error" && (
-              <p className="wide adv-err" role="alert">
+              <p className="wide consult-err" role="alert">
                 {f.failed} <a href={`mailto:${site.email}`}>{site.email}</a>
               </p>
             )}
-            <div className="wide adv-send">
-              <button type="submit" className="adv-btn" disabled={state === "sending"}>
+            <div className="wide consult-send">
+              <button type="submit" className="consult-btn" disabled={state === "sending"}>
                 {state === "sending" ? f.sending : f.send}
               </button>
               <small>{f.privacy}</small>
