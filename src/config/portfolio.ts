@@ -189,7 +189,12 @@ export const offer = {
   ],
 };
 
-export const otherServices = [
+export const otherServices: { title: string; body: string; href?: string }[] = [
+  {
+    title: "AI for business",
+    body: "Change management workshops and AI adaptation: reusable AI skills, workflow automation and systems that talk to your live data.",
+    href: "/ai",
+  },
   {
     title: "Brand identity",
     body: "Identity on its own, for new ventures or a refresh: logo systems, typography, colour, packaging and guidelines.",
@@ -261,6 +266,7 @@ export const about = {
 
 /** Options on the contact form. */
 export const contactNeeds = [
+  "AI for business",
   "Brand identity",
   "Website",
   "SEO / GEO",

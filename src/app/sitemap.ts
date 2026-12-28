@@ -16,6 +16,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/work", 0.9),
     ...projects.filter((p) => caseStudies[p.slug]).map((p) => page(`/work/${p.slug}`, 0.8, "yearly")),
     page("/services", 0.8),
+    page("/ai", 0.8),
+    page("/ai-zh", 0.7),
     page("/about", 0.7),
     page("/contact", 0.6),
   ];

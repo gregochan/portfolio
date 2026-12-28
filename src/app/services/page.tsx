@@ -109,7 +109,15 @@ export default function ServicesPage() {
         <div className="svc">
           {otherServices.map((s) => (
             <div className="srow" key={s.title}>
-              <h4>{s.title}</h4>
+              <h4>
+                {s.href ? (
+                  <Link className="u" href={s.href}>
+                    {s.title} →
+                  </Link>
+                ) : (
+                  s.title
+                )}
+              </h4>
               <p>{s.body}</p>
             </div>
           ))}
