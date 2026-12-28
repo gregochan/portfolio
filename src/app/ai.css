@@ -896,6 +896,9 @@ html:has(main.consult) {
   }
 }
 @media (max-width: 380px) {
+  .consult.zh .map figcaption p {
+    min-height: 6.4em;
+  }
   .consult-name strong {
     font-size: 18px;
   }
