@@ -1,26 +1,24 @@
+import * as React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ContactForm } from "@/components/site/contact-form";
+import { AiMap } from "@/components/site/ai-map";
+import { AiContact } from "@/components/site/ai-form";
 import { GMark } from "@/components/site/g-mark";
 import { site } from "@/config/portfolio";
 import { aiPrices, type AiCopy } from "@/config/ai";
 import "@/app/ai.css";
 
 /*
- * AI for business (/ai, /ai-zh). A standalone advisory page with its own calmer look:
- * its own header and footer, warm paper, deep green and a restrained lime accent.
+ * AI advisory (/ai, /ai-zh). Separate from the portfolio's design on purpose. It borrows from the
+ * documents the work produces: a process map, ruled tables, a letter. Lime is a highlighter here,
+ * and only marks what AI handles.
  */
 
-/** Page metadata for /ai and /ai-zh, with each page pointing to the other language. */
+/** Page metadata, with each language pointing to the other. */
 export function aiMetadata(c: AiCopy): Metadata {
   return {
-    title: c.meta.title,
-    description: c.meta.description,
-    keywords: c.meta.keywords,
-    alternates: {
-      canonical: c.path,
-      languages: { en: "/ai", "zh-Hant": "/ai-zh", "x-default": "/ai" },
-    },
+    ...c.meta,
+    alternates: { canonical: c.path, languages: { en: "/ai", "zh-Hant": "/ai-zh", "x-default": "/ai" } },
     openGraph: {
       title: c.meta.title,
       description: c.meta.description,
@@ -32,44 +30,35 @@ export function aiMetadata(c: AiCopy): Metadata {
   };
 }
 
-function Head({ n, label, title, intro }: { n: string; label: string; title: string; intro?: string }) {
-  return (
-    <header className="aip-head">
-      <p className="aip-eyebrow">
-        <span>{n}</span>
-        {label}
-      </p>
-      <h2 className="aip-h2">{title}</h2>
-      {intro && <p className="aip-intro">{intro}</p>}
-    </header>
-  );
-}
+/** "|" in the copy marks a line break. */
+const lines = (s: string) =>
+  s.split("|").map((l, i) => (
+    <React.Fragment key={i}>
+      {i > 0 && <br />}
+      {l}
+    </React.Fragment>
+  ));
 
 export function AiPage({ c }: { c: AiCopy }) {
   const zh = c.lang === "zh";
   const url = `${site.url}${c.path}`;
+  const otherLang = zh ? "en" : "zh-Hant";
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "ProfessionalService",
         "@id": `${url}#service`,
-        name: c.title,
+        name: `${site.name}, ${c.jobTitle}`,
         description: c.meta.description,
         url,
-        inLanguage: zh ? "zh-Hant" : "en",
-        provider: { "@type": "Person", name: site.name, url: site.url, jobTitle: c.provider },
+        founder: { "@type": "Person", name: site.name, url: site.url, jobTitle: c.jobTitle },
         areaServed: ["Vancouver", "British Columbia", "Hong Kong"],
-        serviceType: c.serviceTypes,
-        offers: c.price.offers.map((o, i) => ({
+        knowsAbout: c.serviceTypes,
+        makesOffer: c.compare.names.map((name, i) => ({
           "@type": "Offer",
-          name: o.name,
-          description: o.for,
-          priceSpecification: {
-            "@type": "PriceSpecification",
-            minPrice: i === 0 ? aiPrices.workshop.cad : aiPrices.assessment.cad,
-            priceCurrency: "CAD",
-          },
+          name,
+          priceSpecification: { "@type": "PriceSpecification", minPrice: i ? aiPrices.assessment : aiPrices.workshop, priceCurrency: "CAD" },
         })),
       },
       {
@@ -78,21 +67,9 @@ export function AiPage({ c }: { c: AiCopy }) {
       },
     ],
   };
-  const amount = (a: string) =>
-    c.price.fromAfter ? (
-      <>
-        {a}
-        <small> {c.price.from}</small>
-      </>
-    ) : (
-      <>
-        <small>{c.price.from} </small>
-        {a}
-      </>
-    );
 
   return (
-    <main className={`aip${zh ? " zh" : ""}`} lang={zh ? "zh-Hant" : "en"}>
+    <main className={`adv${zh ? " zh" : ""}`} lang={zh ? "zh-Hant" : "en"}>
       {zh && (
         <link
           rel="stylesheet"
@@ -102,193 +79,122 @@ export function AiPage({ c }: { c: AiCopy }) {
       )}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* header */}
-      <header className="aip-bar">
-        <Link href={c.path} className="aip-logo" aria-label={`${site.name} — ${c.ui.brand}`}>
-          <GMark className="aip-g" />
-          <span>
-            {site.name}
-            <em>{c.ui.brand}</em>
-          </span>
+      <header className="adv-bar adv-in">
+        <Link href={c.path} className="adv-name">
+          <GMark /> {site.name}
         </Link>
-        <nav className="aip-nav" aria-label={c.ui.brand}>
-          <a href="#approach">{c.ui.nav.approach}</a>
-          <a href="#capabilities">{c.ui.nav.capabilities}</a>
-          <a href="#engagements">{c.ui.nav.engagements}</a>
-          <a href="#faq">{c.ui.nav.faq}</a>
-        </nav>
-        <div className="aip-bar-r">
-          <Link className="aip-lang" href={c.switchHref} hrefLang={zh ? "en" : "zh-Hant"} lang={zh ? "en" : "zh-Hant"}>
-            {c.switchLabel}
-          </Link>
-          <a className="aip-btn small" href="#book">
-            <span className="aip-long">{c.price.cta}</span>
-            <span className="aip-short">{zh ? "預約通話" : "Book a call"}</span>
+        <nav>
+          <a href="#how">{c.nav.how}</a>
+          <a href="#prices">{c.nav.price}</a>
+          <a href="#faq">{c.nav.faq}</a>
+          <a href="#contact" className="keep">
+            {c.nav.contact}
           </a>
-        </div>
+          <Link href={c.other.href} hrefLang={otherLang} lang={otherLang} className="keep">
+            {c.other.label}
+          </Link>
+        </nav>
       </header>
 
-      {/* hero */}
-      <section className="aip-hero">
-        <div className="aip-hero-l">
-          <p className="aip-pill">
-            <span className="aip-dot" />
-            {c.ui.eyebrow}
-          </p>
-          <h1 className="aip-h1">{c.ui.heroTitle}</h1>
-          <p className="aip-lede">{c.ui.heroLede}</p>
-          <div className="aip-ctas">
-            <a className="aip-btn" href="#book">
-              {c.price.cta} <span aria-hidden="true">→</span>
-            </a>
-            <a className="aip-btn ghost" href="#engagements">
-              {c.ui.secondaryCta}
-            </a>
-          </div>
-          <p className="aip-trust">{c.ui.trust.join("  ·  ")}</p>
+      <section className="adv-hero adv-in">
+        <h1>{lines(c.h1)}</h1>
+        <div>
+          <p>{c.intro}</p>
+          <a className="adv-btn" href="#contact">
+            {c.cta}
+          </a>
         </div>
-        <aside className="aip-cred" aria-label={c.ui.credTitle}>
-          <p className="aip-cred-t">{c.ui.credTitle}</p>
-          {c.numbers.map((n) => (
-            <div className="aip-stat" key={n.label}>
-              <span className="aip-stat-v">{n.value}</span>
-              <span className="aip-stat-l">{n.label}</span>
+      </section>
+
+      <div className="adv-in">
+        <AiMap m={c.map} />
+      </div>
+
+      <section className="adv-letter adv-in" aria-label={c.letter.label}>
+        <div>
+          {c.letter.paras.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+          <footer>
+            <GMark />
+            <span>{c.letter.sign}</span>
+          </footer>
+        </div>
+      </section>
+
+      <section className="adv-how adv-in" id="how" aria-labelledby="how-t">
+        <h2 id="how-t">{c.how.title}</h2>
+        <table>
+          <thead>
+            <tr>
+              <td />
+              <th scope="col">{c.how.cols[0]}</th>
+              <th scope="col">{c.how.cols[1]}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {c.how.rows.map((r) => (
+              <tr key={r.name}>
+                <th scope="row">{r.name}</th>
+                <td data-l={c.how.cols[0]}>{r.does}</td>
+                <td data-l={c.how.cols[1]}>{r.gets}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="adv-prices adv-in" id="prices" aria-labelledby="prices-t">
+        <h2 id="prices-t">{c.compare.title}</h2>
+        <table>
+          <thead>
+            <tr>
+              <td />
+              {c.compare.names.map((n) => (
+                <th scope="col" key={n}>
+                  {n}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {c.compare.rows.map((r) => (
+              <tr key={r.label} className={r.price ? "price" : undefined}>
+                <th scope="row">{r.label}</th>
+                <td>{lines(r.a)}</td>
+                <td>{lines(r.b)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="adv-note">{c.compare.note}</p>
+      </section>
+
+      <section className="adv-faq adv-in" id="faq" aria-labelledby="faq-t">
+        <h2 id="faq-t">{c.faqTitle}</h2>
+        <dl>
+          {c.faqs.map((f) => (
+            <div key={f.q}>
+              <dt>{f.q}</dt>
+              <dd>{f.a}</dd>
             </div>
           ))}
-          <p className="aip-cred-note">{c.ui.credNote}</p>
-        </aside>
+        </dl>
       </section>
 
-      {/* why */}
-      <section className="aip-why">
-        <p className="aip-eyebrow center">
-          <span>01</span>
-          {c.whyLabel}
-        </p>
-        <blockquote className="aip-quote">{c.why[0]}</blockquote>
-        <div className="aip-why-cols">
-          {c.why.slice(1).map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-        </div>
-      </section>
+      <AiContact c={c} />
 
-      {/* approach */}
-      <section className="aip-sec" id="approach">
-        <Head n="02" label={c.ui.nav.approach} title={c.howTitle} />
-        <ol className="aip-steps">
-          {c.how.map((p, i) => (
-            <li key={p.name}>
-              <span className="aip-step-n">0{i + 1}</span>
-              <h3>{p.name}</h3>
-              <p>{p.body}</p>
-              <span className="aip-step-f">{p.footer}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* capabilities */}
-      <section className="aip-sec tint" id="capabilities">
-        <Head n="03" label={c.whatTitle} title={c.whatIntro} />
-        <div className="aip-caps">
-          {c.what.map((s, i) => (
-            <article key={s.title} className="aip-cap">
-              <span className="aip-cap-n">{String(i + 1).padStart(2, "0")}</span>
-              <h3>{s.title}</h3>
-              <p>{s.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* engagements */}
-      <section className="aip-sec" id="engagements">
-        <Head n="04" label={c.price.label} title={c.price.title} />
-        <div className="aip-offers">
-          {c.price.offers.map((o) => (
-            <article key={o.name} className={`aip-offer${o.featured ? " featured" : ""}`}>
-              <p className="aip-for">{o.for}</p>
-              <h3>{o.name}</h3>
-              <p className="aip-amount">{amount(o.amount)}</p>
-              {o.alt && <p className="aip-alt">{o.alt}</p>}
-              <ul>
-                {o.includes.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-              <a className={`aip-btn${o.featured ? " light" : " ghost"}`} href="#book">
-                {c.price.cta} <span aria-hidden="true">→</span>
-              </a>
-            </article>
-          ))}
-        </div>
-        <p className="aip-credit">
-          <strong>{c.price.note}</strong> {c.price.after}
-        </p>
-      </section>
-
-      {/* faq */}
-      <section className="aip-sec tint aip-faq" id="faq">
-        <Head n="05" label={c.ui.nav.faq} title={c.faqTitle} />
-        <div className="aip-qs">
-          {c.faqs.map((f) => (
-            <details key={f.q}>
-              <summary>
-                {f.q}
-                <span className="aip-plus" aria-hidden="true" />
-              </summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      {/* booking */}
-      <section className="aip-book" id="book" aria-labelledby="aip-book-t">
-        <div className="aip-book-l">
-          <p className="aip-eyebrow light">
-            <span>06</span>
-            {c.ui.brand}
-          </p>
-          <h2 id="aip-book-t" className="aip-h2">
-            {c.formTitle}
-          </h2>
-          <p className="aip-book-lede">{c.formLede}</p>
-          <dl className="aip-facts">
-            {c.side.map((s) => (
-              <div key={s.b}>
-                <dt>{s.b}</dt>
-                <dd>{s.p}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div className="aip-formcard">
-          <ContactForm lang={c.lang} defaultNeeds={["AI for business"]} />
-        </div>
-      </section>
-
-      <footer className="aip-foot">
-        <div className="aip-foot-l">
-          <GMark className="aip-g" />
-          <p>
-            <strong>{site.name}</strong>
-            <br />
-            {c.ui.footer}
-          </p>
-        </div>
-        <div className="aip-foot-r">
-          <a href={`mailto:${site.email}`}>{site.email}</a>
-          <a href={site.linkedin} target="_blank" rel="noopener">
-            LinkedIn
-          </a>
-          <Link href="/">{c.ui.portfolio}</Link>
-          <Link href={c.switchHref} hrefLang={zh ? "en" : "zh-Hant"}>
-            {c.switchLabel}
-          </Link>
-        </div>
-        <p className="aip-copy">© {new Date().getFullYear()} {site.name}</p>
+      <footer className="adv-foot adv-in">
+        <span>
+          © {new Date().getFullYear()} {site.name}
+        </span>
+        <a href={site.linkedin} target="_blank" rel="noopener">
+          LinkedIn
+        </a>
+        <Link href="/">{c.portfolio}</Link>
+        <Link href={c.other.href} hrefLang={otherLang} lang={otherLang}>
+          {c.other.label}
+        </Link>
       </footer>
     </main>
   );

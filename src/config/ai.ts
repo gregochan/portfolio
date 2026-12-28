@@ -1,295 +1,317 @@
 /**
- * Copy for the AI for business page, in English (/ai) and Traditional Chinese (/ai-zh).
- * Two engagements: a discovery workshop for small teams (from CAD $1,500 / HK$7,800) and a
- * readiness & change assessment for organisations of 50–500 people (from CAD $7,500 / HK$38,000).
+ * Copy for the AI advisory page, in English (/ai) and Traditional Chinese (/ai-zh).
+ * Prices appear in `compare` (what people read) and `aiPrices` (structured data): change both.
  */
 
-export const aiPrices = { workshop: { cad: 1500, hkd: 7800 }, assessment: { cad: 7500, hkd: 38000 } };
+export const aiPrices = { workshop: 1500, assessment: 7500 };
 
-export type AiOffer = { name: string; for: string; amount: string; alt?: string; includes: string[]; featured?: boolean };
+/** Who handles a step once the work is done: AI, ordinary automation, or still a person. */
+export type StepKind = "ai" | "auto" | "person";
+/** Lanes are indexes into `map.lanes`; the last lane is software. Labels break at "|". */
+export type MapStep = { label: string; from: number; to: number; kind: StepKind };
 
 export type AiCopy = {
   lang: "en" | "zh";
   path: string;
   meta: { title: string; description: string; keywords: string[] };
-  switchLabel: string;
-  switchHref: string;
-  title: string;
-  lede: string;
-  whyLabel: string;
-  why: string[];
-  numbers: { value: string; label: string }[];
-  howTitle: string;
-  phaseWord: string;
-  how: { name: string; body: string; footer: string }[];
-  whatTitle: string;
-  whatIntro: string;
-  what: { title: string; body: string }[];
-  price: { label: string; title: string; from: string; fromAfter: boolean; offers: AiOffer[]; note: string; after: string; cta: string };
+  other: { label: string; href: string };
+  nav: { how: string; price: string; faq: string; contact: string };
+  h1: string;
+  intro: string;
+  cta: string;
+  map: {
+    title: string;
+    note: string;
+    today: string;
+    after: string;
+    lanes: string[];
+    steps: MapStep[];
+    todayText: string;
+    afterText: string;
+    legend: { ai: string; auto: string; person: string };
+  };
+  letter: { label: string; paras: string[]; sign: string };
+  ask: { title: string; hint: string; questions: string[] };
+  how: { title: string; cols: [string, string]; rows: { name: string; does: string; gets: string }[] };
+  compare: {
+    title: string;
+    names: [string, string];
+    rows: { label: string; a: string; b: string; price?: boolean }[];
+    note: string;
+  };
   faqTitle: string;
   faqs: { q: string; a: string }[];
-  formTitle: string;
-  formLede: string;
-  side: { b: string; p: string }[];
-  provider: string;
-  serviceTypes: string[];
-  ui: {
-    brand: string;
-    nav: { approach: string; capabilities: string; engagements: string; faq: string };
-    eyebrow: string;
-    heroTitle: string;
-    heroLede: string;
-    secondaryCta: string;
-    trust: string[];
-    credTitle: string;
-    credNote: string;
-    portfolio: string;
-    footer: string;
+  form: {
+    title: string;
+    lede: string;
+    name: string;
+    email: string;
+    company: string;
+    interest: string;
+    /** `value` is what arrives in the enquiry email, so it stays in English. */
+    options: { value: string; label: string }[];
+    message: string;
+    send: string;
+    sending: string;
+    privacy: string;
+    done: string;
+    doneBody: string;
+    failed: string;
   };
+  portfolio: string;
+  jobTitle: string;
+  serviceTypes: string[];
 };
 
 export const aiEn: AiCopy = {
   lang: "en",
   path: "/ai",
   meta: {
-    title: "AI Adaptation & Change Management Consultant | AI for Business | Gregory Chan",
+    title: "AI Adaptation & Change Management Consultant, Vancouver | Gregory Chan",
     description:
-      "AI adaptation led as a change programme, for mid-sized organisations and growing businesses in Vancouver and Hong Kong. AI strategy, readiness assessments, executive and team workshops, structured change management, data readiness checks, governance and measurable ROI.",
+      "AI adaptation run as change management, for organisations of up to 500 people in Vancouver and Hong Kong. Leadership workshops, AI readiness assessments and the systems that follow. Discovery workshop from CAD $1,500.",
     keywords: [
       "AI adaptation",
+      "AI for business",
       "AI change management",
       "change management consultant",
-      "AI adoption strategy",
       "AI readiness assessment",
       "AI strategy consultant",
       "AI workshop for leadership",
-      "AI governance",
       "AI consultant Vancouver",
       "AI consultant Hong Kong",
-      "AI for mid-sized business",
       "workflow automation",
     ],
   },
-  switchLabel: "中文版",
-  switchHref: "/ai-zh",
-  title: "AI for business",
-  lede: "AI adaptation, led as a change programme. I help leadership teams decide where AI creates real value — then bring their people with them, from the boardroom to the front line.",
-  whyLabel: "Strategy before software",
-  why: [
-    "AI adoption is a people challenge before it is a technology one.",
-    "I'm a strategist with 6+ years leading change management for global clients, facilitating workshops for organisations of up to 500 employees — from C-suite alignment sessions to front-line teams. I apply a structured, research-based change method to AI adaptation: build awareness and buy-in, give people the knowledge and ability to work differently, and reinforce it until it becomes how work gets done.",
-    "Most of the work is listening — and sometimes saying no. Messy workflows and disconnected systems usually matter more than the model, and the right answer may be one use case, simple automation or no AI at all. What's left is a focused set of solutions people actually use, measured against business goals, not novelty.",
-  ],
-  numbers: [
-    { value: "6+", label: "Years leading change management with global clients" },
-    { value: "500", label: "Employees in the largest organisations I've facilitated, C-suite to front line" },
-    { value: "1,000+", label: "People using AI tools I've built" },
-  ],
-  howTitle: "The engagement",
-  phaseWord: "Phase",
-  how: [
-    { name: "Assess", body: "Stakeholder interviews, a team survey and a review of workflows and systems establish a baseline — including whether the data is available, accurate, secure and connected.", footer: "Readiness, data, stakeholders" },
-    { name: "Align", body: "Facilitated sessions with leadership narrow “AI for everything” into realistic priorities and agree how success will be measured, so investment follows strategy.", footer: "Vision, priorities, KPIs" },
-    { name: "Build", body: "The simplest solution that works: automation, AI skills and agents, search across your documents, or analytics — built by me or alongside your engineering team.", footer: "Use cases, automation, integration" },
-    { name: "Embed", body: "Training, champions and reinforcement move people to lasting adoption, with time saved, cost, accuracy and usage measured against the baseline.", footer: "Adoption, governance, ROI" },
-  ],
-  whatTitle: "Capabilities",
-  whatIntro: "From strategy to working systems, with one consultant accountable throughout.",
-  what: [
-    { title: "AI strategy & roadmap", body: "Use cases prioritised by value, effort and risk, with a phased 90-day and 12-month roadmap." },
-    { title: "Change management", body: "Stakeholder mapping, impact assessments, sponsor coaching, and communication, training and reinforcement plans." },
-    { title: "Leadership & team workshops", body: "Facilitated sessions for executives, managers and front-line teams — in English, Cantonese or Mandarin." },
-    { title: "Data readiness & solution design", body: "Is the data available, accurate, secure and connected? Then the right tool for the job: automation, machine learning, AI agents, retrieval (RAG) or predictive analytics." },
-    { title: "Build & integration", body: "Prototypes, reusable AI skills, agents and integrations with your systems, including Shopify and Square — delivered directly or with your internal team." },
-    { title: "Governance & responsible use", body: "An AI usage policy, data privacy aligned with PIPEDA and Hong Kong's PDPO, and guardrails your teams understand." },
-    { title: "Measurement & ROI", body: "Baselines and KPIs agreed up front — time saved, cost, accuracy and adoption — reported back to leadership." },
-  ],
-  price: {
-    label: "Engagements",
-    title: "Where to start",
-    from: "From",
-    fromAfter: false,
-    offers: [
+  other: { label: "中文", href: "/ai-zh" },
+  nav: { how: "How it runs", price: "Prices", faq: "Questions", contact: "Contact" },
+  h1: "Where does AI belong in your company?",
+  intro:
+    "I'm Gregory Chan. I run workshops with leadership and staff to find out, then build what's worth building and help your people take it up.",
+  cta: "Book a first call",
+  map: {
+    title: "One wholesale order, start to finish",
+    note: "Illustrative example",
+    today: "Today",
+    after: "After",
+    lanes: ["Management", "Sales", "Operations", "Finance", "Software"],
+    steps: [
+      { label: "Read the|order email", from: 1, to: 4, kind: "ai" },
+      { label: "Type it into|the system", from: 1, to: 4, kind: "auto" },
+      { label: "Check|stock", from: 2, to: 4, kind: "auto" },
+      { label: "Chase missing|details", from: 1, to: 4, kind: "ai" },
+      { label: "Agree the|price", from: 0, to: 0, kind: "person" },
+      { label: "Approve|credit", from: 3, to: 3, kind: "person" },
+      { label: "Pack and|ship", from: 2, to: 2, kind: "person" },
+      { label: "Type up the|invoice", from: 3, to: 4, kind: "auto" },
+    ],
+    todayText: "Eight steps across four teams, and the same order gets typed in twice.",
+    afterText:
+      "Two steps need AI. Three need ordinary automation. Price, credit and packing stay with the people who are good at them.",
+    legend: { ai: "Needs AI", auto: "Ordinary automation", person: "Stays with a person" },
+  },
+  letter: {
+    label: "About Gregory",
+    paras: [
+      "For more than six years I've led change management for global clients, in companies of up to 500 people and in rooms that ran from the C-suite to the front line. New tools fail there for ordinary reasons: the work around them never changed, or the people using them were the last to hear.",
+      "AI fails the same way, so I run AI adaptation as change management. We agree why, show each team what changes for them, train people on their own work, and check later that it held.",
+      "I also build the tools. More than 1,000 people use AI tools I've made. When a simpler fix will do, I'll tell you.",
+    ],
+    sign: "Gregory Chan, Vancouver. Workshops in English, Cantonese and Mandarin.",
+  },
+  ask: {
+    title: "The first workshop is mostly me asking questions.",
+    hint: "Pick one you already have an answer to and it goes into the form.",
+    questions: [
+      "What happens after an order comes in?",
+      "What do you type in twice?",
+      "Where does work sit and wait?",
+      "Which decision takes longest, and who makes it?",
+      "What did your last new system get wrong?",
+    ],
+  },
+  how: {
+    title: "How an engagement runs",
+    cols: ["What we do", "What you have at the end"],
+    rows: [
       {
-        name: "Discovery workshop",
-        for: "For small businesses and teams of up to 50",
-        amount: "CAD $1,500",
-        includes: [
-          "Owner interview and anonymous team survey",
-          "Review of current tools, subscriptions and data",
-          "3-hour facilitated workshop",
-          "AI adaptation plan: top 3 quick wins and a 90-day roadmap",
-          "Starter pack of 3 ready-to-use AI skills",
-          "30 days of email support",
-        ],
+        name: "Assess",
+        does: "Interviews, a staff survey, and a review of your workflows, systems and data.",
+        gets: "A map of how work runs today, and a straight answer on whether your data is ready.",
       },
       {
-        name: "AI readiness & change assessment",
-        for: "For organisations of 50–500 employees",
-        amount: "CAD $7,500",
-        featured: true,
-        includes: [
-          "Executive alignment session with the leadership team",
-          "Stakeholder interviews across departments",
-          "Organisation-wide readiness survey",
-          "Workflow, systems and data readiness review",
-          "Facilitated workshops with key teams",
-          "AI strategy, prioritised use cases and a 12-month roadmap",
-          "Success measures and an ROI baseline",
-          "Change management plan: impacts, sponsors, champions, communications and training",
-          "Readout presentation to leadership",
-        ],
+        name: "Align",
+        does: "Workshops with leadership and key teams to choose priorities and agree how to measure them.",
+        gets: "Use cases ranked by value, effort and risk, on a roadmap leadership has signed off.",
+      },
+      {
+        name: "Build",
+        does: "The simplest thing that works: automation, AI skills and agents, document search or analytics, connected to the systems you run. Shopify and Square included.",
+        gets: "Working tools in accounts you own, with a usage policy and privacy controls staff can follow.",
+      },
+      {
+        name: "Embed",
+        does: "Training, internal champions and regular check-ins while new habits settle.",
+        gets: "Time saved, cost, accuracy and usage, reported against where you started.",
       },
     ],
-    note: "Workshop and assessment fees are credited in full to implementation started within 60 days.",
-    after: "Implementation and ongoing change support are scoped and quoted after the assessment.",
-    cta: "Book an introductory call",
   },
-  faqTitle: "Questions",
+  compare: {
+    title: "Two ways to start",
+    names: ["Discovery workshop", "Readiness and change assessment"],
+    rows: [
+      { label: "Price", a: "From CAD\u00a0$1,500", b: "From CAD\u00a0$7,500", price: true },
+      { label: "Made for", a: "Teams of up to 50", b: "Organisations of 50 to 500" },
+      { label: "Interviews", a: "The owner", b: "Stakeholders in every department" },
+      { label: "Survey", a: "Anonymous, whole team", b: "Readiness, whole organisation" },
+      { label: "Workshops", a: "One, three hours", b: "An executive session, then key teams" },
+      { label: "Review", a: "Tools, subscriptions and data", b: "Workflows, systems and data readiness" },
+      {
+        label: "You receive",
+        a: "Your top three quick wins, a 90-day plan, and three AI skills ready to use",
+        b: "An AI strategy with ranked use cases, a 12-month roadmap, a change management plan and an ROI baseline",
+      },
+      { label: "Afterwards", a: "30 days of email support", b: "A presentation to leadership" },
+    ],
+    note: "Go ahead with a build within 60 days and the fee comes off its price. Builds and ongoing support are quoted once we both know what's needed.",
+  },
+  faqTitle: "Questions people ask me",
   faqs: [
-    { q: "What size of organisation do you work with?", a: "From owner-led businesses to organisations of around 500 employees. The approach scales: smaller teams start with a focused workshop; larger organisations get a structured assessment involving leadership and several teams." },
-    { q: "What change methodology do you use?", a: "A structured, research-based method that moves people through awareness, desire, knowledge, ability and reinforcement — adapted to the pace of AI adoption, with clear sponsors, champions and measures." },
-    { q: "Will you always recommend AI?", a: "No. Sometimes the best return comes from fixing a workflow, connecting two systems or simple automation. Preventing an expensive project that isn't ready is part of the job." },
-    { q: "Will AI replace our people?", a: "That isn't the goal. The goal is to take repetitive work off people so they can focus on customers and the work that needs judgement. Good change management brings teams into the process instead of doing it to them." },
-    { q: "How do you handle our data?", a: "We start with read-only access, accounts stay yours, and personal data is handled in line with Canada's PIPEDA and Hong Kong's Personal Data (Privacy) Ordinance." },
-    { q: "We use Shopify or Square. Can you connect to them?", a: "Yes. With your permission I set up a private connection to read orders, products and customers, plus real-time alerts for events such as new orders or low stock." },
-    { q: "Which AI tools do you use?", a: "Whatever fits the organisation: Claude, ChatGPT, Gemini or the AI built into the tools you already use. No lock-in to one vendor." },
+    { q: "Will AI replace our people?", a: "I plan for it to take the repetitive parts of a job, so people have more time for customers and for decisions that need judgement. Teams are in the workshops from the start, so they help decide what changes." },
+    { q: "Will you always recommend AI?", a: "No. Fixing a workflow or connecting two systems often pays back faster. If your data isn't ready, I'll say so before you spend money on a build." },
+    { q: "How do you handle our data?", a: "I start with read-only access and the accounts stay in your name. Personal data is handled in line with Canada's PIPEDA and Hong Kong's Personal Data (Privacy) Ordinance." },
+    { q: "Can you connect to Shopify or Square?", a: "Yes. With your permission I set up a private connection that reads orders, products and customers, and can alert you to things like low stock as they happen." },
+    { q: "Which AI tools do you use?", a: "Whichever suits the job and your existing systems: Claude, ChatGPT, Gemini, or the AI already inside software you pay for." },
+    { q: "What change method do you follow?", a: "A structured one that takes people through awareness, desire, knowledge, ability and reinforcement, with a named sponsor, champions in each team and agreed measures." },
   ],
-  formTitle: "Book an introductory call",
-  formLede: "Tell me about your organisation and what you'd like to change. I'll reply within two working days.",
-  side: [
-    { b: "Discovery workshop", p: "From CAD $1,500" },
-    { b: "Readiness & change assessment", p: "From CAD $7,500" },
-    { b: "Where", p: "Vancouver, Hong Kong or online" },
-    { b: "Languages", p: "English, Cantonese, Mandarin" },
-  ],
-  provider: "AI adaptation & change management strategist",
-  ui: {
-    brand: "AI Advisory",
-    nav: { approach: "Approach", capabilities: "Capabilities", engagements: "Engagements", faq: "FAQ" },
-    eyebrow: "AI adaptation & change management",
-    heroTitle: "Make AI work for your people, not around them.",
-    heroLede: "I help leadership teams decide where AI creates real value — then bring their people with them, from the boardroom to the front line.",
-    secondaryCta: "View engagements",
-    trust: ["Vancouver", "Hong Kong", "Online"],
-    credTitle: "Track record",
-    credNote: "Workshops in English, Cantonese and Mandarin.",
-    portfolio: "Design portfolio",
-    footer: "AI adaptation & change management for growing organisations.",
+  form: {
+    title: "Tell me how one thing works today.",
+    lede: "Rough notes are fine. I reply within two working days.",
+    name: "Name",
+    email: "Email",
+    company: "Company",
+    interest: "I'm interested in",
+    options: [
+      { value: "AI: Discovery workshop", label: "Discovery workshop" },
+      { value: "AI: Readiness and change assessment", label: "Readiness and change assessment" },
+      { value: "AI: Not sure yet", label: "Not sure yet" },
+    ],
+    message: "What's going on?",
+    send: "Send",
+    sending: "Sending",
+    privacy: "Your details are only used to reply to you.",
+    done: "Got it, thank you.",
+    doneBody: "I'll reply within two working days.",
+    failed: "That didn't send. Please email me instead:",
   },
-  serviceTypes: ["AI adaptation", "AI change management", "AI strategy", "AI readiness assessment", "Leadership workshops", "Workflow automation"],
+  portfolio: "Design portfolio",
+  jobTitle: "AI adaptation and change management consultant",
+  serviceTypes: ["AI adaptation", "Change management", "AI strategy", "AI readiness assessment", "Leadership workshops", "Workflow automation"],
 };
 
 export const aiZh: AiCopy = {
   lang: "zh",
   path: "/ai-zh",
   meta: {
-    title: "AI 轉型及變革管理顧問 | 企業 AI 應用 | Gregory Chan",
+    title: "AI 轉型及變革管理顧問，溫哥華及香港 | Gregory Chan",
     description:
-      "以變革管理方式推動 AI 轉型，服務溫哥華及香港的中型機構與成長中企業。提供 AI 策略、準備度評估、管理層及團隊工作坊、結構化變革管理、數據準備度檢視、AI 治理及可衡量的投資回報。",
-    keywords: ["AI 轉型", "AI 變革管理", "變革管理顧問", "AI 策略顧問", "AI 準備度評估", "企業 AI", "AI 工作坊", "AI 治理", "溫哥華 AI 顧問", "香港 AI 顧問", "中型企業 AI", "工作流程自動化"],
+      "以變革管理推動企業 AI 轉型，服務溫哥華及香港最多 500 人的機構。提供管理層工作坊、AI 準備度評估，以及後續的系統建立。探索工作坊 CAD $1,500 起。",
+    keywords: ["AI 轉型", "企業 AI", "AI 變革管理", "變革管理顧問", "AI 準備度評估", "AI 策略顧問", "AI 工作坊", "溫哥華 AI 顧問", "香港 AI 顧問", "工作流程自動化"],
   },
-  switchLabel: "English",
-  switchHref: "/ai",
-  title: "企業 AI 應用",
-  lede: "以變革管理的方式推動 AI 轉型。我協助管理層找出 AI 真正創造價值的地方，並帶領員工一同前進——由董事會到前線。",
-  whyLabel: "策略先於工具",
-  why: [
-    "AI 轉型首先是人的挑戰，其次才是技術。",
-    "我是一名策略顧問，擁有六年以上為環球客戶主導變革管理的經驗，曾為最多 500 名員工規模的機構主持工作坊——由最高管理層的共識會議到前線團隊。我以經研究驗證的結構化變革方法推動 AI 轉型：建立認知與認同，讓員工具備新工作方式所需的知識與能力，並持續鞏固，直至成為日常的工作方式。",
-    "大部分工作是聆聽——有時還要說「不」。混亂的流程和互不相通的系統，往往比 AI 模型更關鍵；正確答案可能是只做一個應用場景、簡單的自動化，甚至完全不用 AI。最後留下的，是一套員工真正會用的方案，以業務目標衡量，而不是追逐新奇。",
-  ],
-  numbers: [
-    { value: "6+", label: "年為環球客戶主導變革管理" },
-    { value: "500", label: "名員工——我主持工作坊的最大機構規模，由最高管理層到前線" },
-    { value: "1,000+", label: "人正在使用我建立的 AI 工具" },
-  ],
-  howTitle: "合作流程",
-  phaseWord: "階段",
-  how: [
-    { name: "評估", body: "透過持份者訪談、團隊問卷，以及檢視工作流程和系統，建立清晰基線——包括數據是否齊全、準確、安全及互相連通。", footer: "準備度、數據、持份者" },
-    { name: "共識", body: "與管理層進行引導式工作坊，把「甚麼都用 AI」收窄為切實可行的優先項目，並議定成效的衡量方法，確保投資配合策略。", footer: "願景、優先次序、KPI" },
-    { name: "建立", body: "採用最簡單而有效的方案：自動化、AI 技能及代理、文件檢索或數據分析——由我建立，或與你的工程團隊合作。", footer: "應用場景、自動化、系統整合" },
-    { name: "鞏固", body: "透過培訓、內部推動者及持續強化，讓員工持久採用，並以基線衡量節省的時間、成本、準確度及使用率。", footer: "採用、治理、投資回報" },
-  ],
-  whatTitle: "服務範疇",
-  whatIntro: "由策略到落實，一位顧問全程負責。",
-  what: [
-    { title: "AI 策略及路線圖", body: "按價值、投入及風險排列應用場景，並制定 90 天及 12 個月的分階段路線圖。" },
-    { title: "變革管理", body: "持份者分析、影響評估、支持者指導，以及溝通、培訓和強化計劃。" },
-    { title: "管理層及團隊工作坊", body: "為高層、經理及前線團隊主持工作坊——可用英語、廣東話或普通話進行。" },
-    { title: "數據準備度及方案設計", body: "數據是否齊全、準確、安全及互相連通？然後選擇合適的工具：自動化、機器學習、AI 代理、檢索增強生成（RAG）或預測分析。" },
-    { title: "建立及系統整合", body: "原型、可重用的 AI 技能、AI 代理，以及與現有系統（包括 Shopify 及 Square）的整合——由我直接交付，或與你的內部團隊合作。" },
-    { title: "治理及負責任使用", body: "AI 使用政策、符合 PIPEDA 及香港《個人資料（私隱）條例》的數據私隱安排，以及團隊易於理解的使用守則。" },
-    { title: "成效衡量及投資回報", body: "事先議定基線及 KPI——節省時間、成本、準確度及採用率——並向管理層匯報。" },
-  ],
-  price: {
-    label: "合作方案",
-    title: "由這裡開始",
-    from: "起",
-    fromAfter: true,
-    offers: [
-      {
-        name: "探索工作坊",
-        for: "適合小型企業及 50 人以下團隊",
-        amount: "CAD $1,500",
-        alt: "香港 HK$7,800 起",
-        includes: ["老闆訪談及匿名團隊問卷", "檢視現有工具、訂閱及數據", "三小時引導式工作坊", "AI 轉型計劃：三個最快見效項目及 90 天路線圖", "入門套件：三個即用的 AI 技能", "30 天電郵支援"],
-      },
-      {
-        name: "AI 準備度及變革評估",
-        for: "適合 50 至 500 名員工的機構",
-        amount: "CAD $7,500",
-        alt: "香港 HK$38,000 起",
-        featured: true,
-        includes: [
-          "與管理層進行高層共識會議",
-          "跨部門持份者訪談",
-          "全機構準備度問卷",
-          "工作流程、系統及數據準備度檢視",
-          "與主要團隊進行引導式工作坊",
-          "AI 策略、優先應用場景及 12 個月路線圖",
-          "成效指標及投資回報基線",
-          "變革管理計劃：影響、支持者、推動者、溝通及培訓",
-          "向管理層匯報成果",
-        ],
-      },
+  other: { label: "English", href: "/ai" },
+  nav: { how: "合作流程", price: "收費", faq: "常見問題", contact: "聯絡" },
+  h1: "你的公司，|哪裡真正需要 AI？",
+  intro: "我是 Gregory Chan。我與管理層和員工一起做工作坊，找出答案，再建立值得做的系統，並協助團隊真正用起來。",
+  cta: "預約首次通話",
+  map: {
+    title: "一張批發訂單，由頭到尾",
+    note: "示範例子",
+    today: "現在",
+    after: "之後",
+    lanes: ["管理層", "銷售", "營運", "財務", "系統"],
+    steps: [
+      { label: "閱讀|訂單電郵", from: 1, to: 4, kind: "ai" },
+      { label: "輸入|系統", from: 1, to: 4, kind: "auto" },
+      { label: "檢查|存貨", from: 2, to: 4, kind: "auto" },
+      { label: "追問|欠缺資料", from: 1, to: 4, kind: "ai" },
+      { label: "議定|價錢", from: 0, to: 0, kind: "person" },
+      { label: "審批|信貸", from: 3, to: 3, kind: "person" },
+      { label: "包裝|出貨", from: 2, to: 2, kind: "person" },
+      { label: "輸入|發票", from: 3, to: 4, kind: "auto" },
     ],
-    note: "如於 60 天內展開落實項目，工作坊及評估費用可全數抵扣。",
-    after: "落實項目及持續變革支援會於評估後另行報價。",
-    cta: "預約初步通話",
+    todayText: "八個步驟，經過四個部門，同一張訂單要輸入兩次。",
+    afterText: "兩個步驟需要 AI，三個只需一般自動化。價錢、信貸和包裝，留給最擅長的人處理。",
+    legend: { ai: "需要 AI", auto: "一般自動化", person: "由人處理" },
+  },
+  letter: {
+    label: "關於 Gregory",
+    paras: [
+      "過去六年多，我為環球客戶主導變革管理，走進最多 500 人的機構，由最高管理層到前線員工都一起工作過。新工具失敗的原因往往很平常：工作方式沒有跟着改變，或者真正使用的人最後才知道。",
+      "AI 也一樣。所以我用變革管理的方法推動 AI 轉型：先說清楚原因，讓每個團隊知道自己會有甚麼改變，用他們手上的工作來培訓，之後再回來檢查成效。",
+      "我也親手建立工具，現時有超過 1,000 人使用我做的 AI 工具。如果有更簡單的方法，我會直接告訴你。",
+    ],
+    sign: "Gregory Chan，溫哥華。工作坊可用英語、廣東話或普通話進行。",
+  },
+  ask: {
+    title: "第一次工作坊，大部分時間是我在發問。",
+    hint: "選一條你已經有答案的，它會自動填到下面的表格。",
+    questions: ["收到訂單之後，會發生甚麼事？", "有哪些資料要重複輸入？", "工作通常卡在哪裡？", "哪個決定花最多時間？由誰決定？", "上一個新系統，哪裡做得不好？"],
+  },
+  how: {
+    title: "合作流程",
+    cols: ["我們會做甚麼", "你會得到甚麼"],
+    rows: [
+      { name: "評估", does: "訪談、員工問卷，並檢視你的工作流程、系統和數據。", gets: "一張現有工作流程圖，以及數據是否準備好的明確答案。" },
+      { name: "共識", does: "與管理層及主要團隊進行工作坊，選定優先項目，並議定如何衡量成效。", gets: "按價值、投入和風險排列的應用場景，以及管理層同意的路線圖。" },
+      { name: "建立", does: "用最簡單有效的方法：自動化、AI 技能及代理、文件檢索或數據分析，連接你現有的系統，包括 Shopify 和 Square。", gets: "可即時使用的工具，帳戶由你擁有，並附有員工易於遵守的使用政策和私隱控制。" },
+      { name: "鞏固", does: "培訓、內部推動者，以及定期跟進，直至新習慣穩定下來。", gets: "節省時間、成本、準確度和使用率的報告，與開始時逐項比較。" },
+    ],
+  },
+  compare: {
+    title: "兩種開始方式",
+    names: ["探索工作坊", "準備度及變革評估"],
+    rows: [
+      { label: "收費", a: "CAD $1,500 起|香港 HK$7,800 起", b: "CAD $7,500 起|香港 HK$38,000 起", price: true },
+      { label: "適合", a: "50 人以下的團隊", b: "50 至 500 人的機構" },
+      { label: "訪談", a: "老闆", b: "各部門持份者" },
+      { label: "問卷", a: "全體員工，不記名", b: "全機構準備度問卷" },
+      { label: "工作坊", a: "一次，三小時", b: "先與高層進行，再與主要團隊進行" },
+      { label: "檢視", a: "工具、訂閱和數據", b: "工作流程、系統和數據準備度" },
+      { label: "你會收到", a: "三個最快見效的項目、90 天計劃，以及三個即用的 AI 技能", b: "AI 策略及應用場景排序、12 個月路線圖、變革管理計劃，以及投資回報基線" },
+      { label: "之後", a: "30 天電郵支援", b: "向管理層匯報" },
+    ],
+    note: "60 天內決定展開建立項目，費用可全數抵扣。建立及持續支援的費用，會在雙方清楚需要之後才報價。",
   },
   faqTitle: "常見問題",
   faqs: [
-    { q: "你合作的機構規模有多大？", a: "由老闆主導的小型企業，到約 500 名員工的機構。方法可按規模調整：小型團隊適合聚焦的工作坊；較大型機構則適合包括管理層及多個團隊的結構化評估。" },
-    { q: "你採用甚麼變革管理方法？", a: "經研究驗證的結構化方法，帶領員工經歷認知、意願、知識、能力及強化五個階段，並按 AI 轉型的步伐調整，設有清晰的支持者、推動者及衡量指標。" },
-    { q: "你一定會建議用 AI 嗎？", a: "不一定。有時最高的回報來自改善流程、連接兩個系統或簡單的自動化。及早阻止一個未準備好的昂貴項目，也是我的工作。" },
-    { q: "AI 會取代我們的員工嗎？", a: "這不是目標。目標是把重複性的工作交給 AI，讓員工專注於客人和需要判斷力的工作。好的變革管理會讓團隊參與過程，而不是被動地接受改變。" },
-    { q: "你們如何處理我們的數據？", a: "我們會先以唯讀權限開始，帳戶始終屬於你，個人資料會按照加拿大 PIPEDA 及香港《個人資料（私隱）條例》處理。" },
-    { q: "我們用 Shopify 或 Square，可以連接嗎？", a: "可以。經你授權後，我會設定私人連接，讀取訂單、產品及客戶資料，並設定新訂單、存貨不足等即時提醒。" },
-    { q: "你會用哪些 AI 工具？", a: "按機構需要選擇：Claude、ChatGPT、Gemini，或你現有工具內置的 AI，不會綁定單一供應商。" },
+    { q: "AI 會取代我們的員工嗎？", a: "我的規劃是讓 AI 接手重複的部分，讓員工有更多時間照顧客人，以及處理需要判斷的事。團隊由第一次工作坊開始就參與，一起決定改變甚麼。" },
+    { q: "你一定會建議用 AI 嗎？", a: "不一定。改善流程或連接兩個系統，回報往往更快。如果數據未準備好，我會在你花錢之前告訴你。" },
+    { q: "你如何處理我們的數據？", a: "我會先以唯讀權限開始，帳戶一直以你的名義持有。個人資料按照加拿大 PIPEDA 及香港《個人資料（私隱）條例》處理。" },
+    { q: "可以連接 Shopify 或 Square 嗎？", a: "可以。經你授權後，我會設定私人連接，讀取訂單、產品和客戶資料，並在存貨不足等情況出現時即時通知你。" },
+    { q: "你會用哪些 AI 工具？", a: "視乎工作和你現有的系統：Claude、ChatGPT、Gemini，或你正在付費的軟件內置的 AI。" },
+    { q: "你採用甚麼變革管理方法？", a: "一套有系統的方法，帶領員工經歷認知、意願、知識、能力和鞏固五個階段，並設有指定的支持者、各團隊的推動者和議定的衡量指標。" },
   ],
-  formTitle: "預約初步通話",
-  formLede: "介紹你的機構及希望改善的地方，我會在兩個工作天內回覆。",
-  side: [
-    { b: "探索工作坊", p: "CAD $1,500 起（香港 HK$7,800 起）" },
-    { b: "準備度及變革評估", p: "CAD $7,500 起（香港 HK$38,000 起）" },
-    { b: "地點", p: "溫哥華、香港或網上" },
-    { b: "語言", p: "英語、廣東話、普通話" },
-  ],
-  provider: "AI 轉型及變革管理策略顧問",
-  ui: {
-    brand: "AI 顧問",
-    nav: { approach: "合作流程", capabilities: "服務範疇", engagements: "合作方案", faq: "常見問題" },
-    eyebrow: "AI 轉型及變革管理",
-    heroTitle: "讓 AI 真正融入\n你的團隊。",
-    heroLede: "我協助管理層找出 AI 真正創造價值的地方，並帶領員工一同前進——由董事會到前線。",
-    secondaryCta: "查看合作方案",
-    trust: ["溫哥華", "香港", "網上"],
-    credTitle: "經驗",
-    credNote: "工作坊可以英語、廣東話或普通話進行。",
-    portfolio: "設計作品集",
-    footer: "為成長中的機構提供 AI 轉型及變革管理。",
+  form: {
+    title: "告訴我，一件事現在是怎樣做的。",
+    lede: "隨便寫寫就可以。我會在兩個工作天內回覆。",
+    name: "姓名",
+    email: "電郵",
+    company: "公司",
+    interest: "我有興趣的是",
+    options: [
+      { value: "AI: Discovery workshop", label: "探索工作坊" },
+      { value: "AI: Readiness and change assessment", label: "準備度及變革評估" },
+      { value: "AI: Not sure yet", label: "未確定" },
+    ],
+    message: "現在的情況是？",
+    send: "發送",
+    sending: "發送中",
+    privacy: "你的資料只會用作回覆你。",
+    done: "收到了，謝謝。",
+    doneBody: "我會在兩個工作天內回覆。",
+    failed: "未能發送，請直接電郵給我：",
   },
-  serviceTypes: ["AI 轉型", "AI 變革管理", "AI 策略", "AI 準備度評估", "管理層工作坊", "工作流程自動化"],
+  portfolio: "設計作品集",
+  jobTitle: "AI 轉型及變革管理顧問",
+  serviceTypes: ["AI 轉型", "變革管理", "AI 策略", "AI 準備度評估", "管理層工作坊", "工作流程自動化"],
 };
