@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { GMark } from "@/components/site/g-mark";
 import { site } from "@/config/portfolio";
 import type { AiCopy } from "@/config/ai";
 
@@ -40,7 +39,8 @@ export function AiHeader({ c }: { c: AiCopy }) {
     <header className={`adv-bar${open ? " open" : ""}`}>
       <div className="adv-in">
         <a href="#top" className="adv-name" onClick={() => setOpen(false)}>
-          <GMark /> {site.name}
+          <strong>{c.brand}</strong>
+          <span>{site.name}</span>
         </a>
         <nav id="adv-nav">
           {c.sections.map((s) => (

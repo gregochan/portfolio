@@ -78,7 +78,7 @@ export function AiPage({ c }: { c: AiCopy }) {
       {zh && (
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..700&family=Noto+Serif+TC:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..700&display=swap"
           precedence="default"
         />
       )}

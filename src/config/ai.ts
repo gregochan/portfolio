@@ -15,6 +15,8 @@ export type AiCopy = {
   path: string;
   meta: { title: string; description: string; keywords: string[] };
   other: { label: string; href: string };
+  /** Name of the practice, shown in the header instead of the portfolio's logo. */
+  brand: string;
   /** Header links; `id` matches the section on the page. */
   sections: { id: string; label: string }[];
   menu: string;
@@ -90,6 +92,7 @@ export const aiEn: AiCopy = {
     ],
   },
   other: { label: "中文", href: "/ai-zh" },
+  brand: "AI Advisory",
   sections: [
     { id: "example", label: "Example" },
     { id: "about", label: "About" },
@@ -239,6 +242,7 @@ export const aiZh: AiCopy = {
     keywords: ["AI 轉型", "企業 AI", "AI 變革管理", "變革管理顧問", "AI 準備度評估", "AI 策略顧問", "AI 工作坊", "溫哥華 AI 顧問", "香港 AI 顧問", "工作流程自動化"],
   },
   other: { label: "English", href: "/ai" },
+  brand: "AI 轉型顧問",
   sections: [
     { id: "example", label: "例子" },
     { id: "about", label: "關於我" },
