@@ -4,7 +4,7 @@ import { Nav } from "@/components/site/nav";
 import { Footer } from "@/components/site/footer";
 import { ContactForm } from "@/components/site/contact-form";
 import { site } from "@/config/portfolio";
-import { aiPrice, type AiCopy } from "@/config/ai";
+import { aiPrices, type AiCopy } from "@/config/ai";
 
 /** Page metadata for /ai and /ai-zh, with each page pointing to the other language. */
 export function aiMetadata(c: AiCopy): Metadata {
@@ -48,14 +48,19 @@ export function AiPage({ c }: { c: AiCopy }) {
         description: c.meta.description,
         url,
         inLanguage: c.lang === "zh" ? "zh-Hant" : "en",
-        provider: { "@type": "Person", name: site.name, url: site.url, jobTitle: c.lang === "zh" ? "AI 轉型及變革管理顧問" : "AI adaptation & change management consultant" },
+        provider: { "@type": "Person", name: site.name, url: site.url, jobTitle: c.provider },
         areaServed: ["Vancouver", "British Columbia", "Hong Kong"],
-        serviceType: c.lang === "zh" ? ["AI 轉型", "變革管理", "AI 工作坊", "工作流程自動化"] : ["AI adaptation", "Change management", "AI workshops", "Workflow automation"],
-        offers: {
+        serviceType: c.serviceTypes,
+        offers: c.price.offers.map((o, i) => ({
           "@type": "Offer",
-          name: c.price.name,
-          priceSpecification: { "@type": "PriceSpecification", minPrice: aiPrice.cad, priceCurrency: "CAD" },
-        },
+          name: o.name,
+          description: o.for,
+          priceSpecification: {
+            "@type": "PriceSpecification",
+            minPrice: i === 0 ? aiPrices.workshop.cad : aiPrices.assessment.cad,
+            priceCurrency: "CAD",
+          },
+        })),
       },
       {
         "@type": "FAQPage",
@@ -151,38 +156,44 @@ export function AiPage({ c }: { c: AiCopy }) {
           <span>{c.price.label}</span>
           <span>(04)</span>
         </div>
-        <div className="site-grid ai-offer-in">
-          <div className="ai-offer-l">
-            <h2 id="ai-price" className="serif">
-              {c.price.name}
-            </h2>
-            <p className="ai-amount serif">
-              {zh ? (
-                <>
-                  {c.price.amount}
-                  <small> {c.price.from}</small>
-                </>
-              ) : (
-                <>
-                  <small>{c.price.from} </small>
-                  {c.price.amount}
-                </>
-              )}
-            </p>
-            {c.price.alt && <p className="ai-alt">{c.price.alt}</p>}
-          </div>
-          <div className="ai-offer-r">
-            <ul>
-              {c.price.includes.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
+        <h2 id="ai-price" className="serif ai-offer-title">
+          {c.price.title}
+        </h2>
+        <div className="ai-cards">
+          {c.price.offers.map((o) => (
+            <article key={o.name} className={`ai-card${o.featured ? " featured" : ""}`}>
+              <p className="ai-for small">{o.for}</p>
+              <h3 className="serif">{o.name}</h3>
+              <p className="ai-amount serif">
+                {c.price.fromAfter ? (
+                  <>
+                    {o.amount}
+                    <small> {c.price.from}</small>
+                  </>
+                ) : (
+                  <>
+                    <small>{c.price.from} </small>
+                    {o.amount}
+                  </>
+                )}
+              </p>
+              {o.alt && <p className="ai-alt">{o.alt}</p>}
+              <ul>
+                {o.includes.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+        <div className="ai-offer-foot">
+          <div>
             <p className="ai-note">{c.price.note}</p>
             <p className="ai-after small">{c.price.after}</p>
-            <a className="btn-acid ai-cta" href="#book">
-              {c.price.cta} <span aria-hidden="true">→</span>
-            </a>
           </div>
+          <a className="btn-acid ai-cta" href="#book">
+            {c.price.cta} <span aria-hidden="true">→</span>
+          </a>
         </div>
       </section>
 

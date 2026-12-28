@@ -37,10 +37,12 @@ export function MobileCta() {
   }, [path]);
 
   if (path === "/contact") return null;
+  // on the AI pages the pill jumps to the booking form on the same page
+  const ai = path === "/ai" || path === "/ai-zh";
   return (
-    <Link href="/contact" className={show ? "m-cta show" : "m-cta"} aria-hidden={!show} tabIndex={show ? 0 : -1}>
+    <Link href={ai ? "#book" : "/contact"} className={show ? "m-cta show" : "m-cta"} aria-hidden={!show} tabIndex={show ? 0 : -1}>
       <span className="m-cta-dot" aria-hidden="true" />
-      Start a project
+      {path === "/ai-zh" ? "預約初步通話" : ai ? "Book a call" : "Start a project"}
       <span aria-hidden="true">→</span>
     </Link>
   );
