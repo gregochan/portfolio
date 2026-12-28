@@ -15,7 +15,11 @@ export type AiCopy = {
   path: string;
   meta: { title: string; description: string; keywords: string[] };
   other: { label: string; href: string };
-  nav: { how: string; price: string; faq: string; contact: string };
+  /** Header links; `id` matches the section on the page. */
+  sections: { id: string; label: string }[];
+  menu: string;
+  close: string;
+  ctaShort: string;
   h1: string;
   intro: string;
   cta: string;
@@ -30,7 +34,7 @@ export type AiCopy = {
     afterText: string;
     legend: { ai: string; auto: string; person: string };
   };
-  letter: { label: string; paras: string[]; sign: string };
+  letter: { title: string; paras: string[]; sign: string };
   ask: { title: string; hint: string; questions: string[] };
   how: { title: string; cols: [string, string]; rows: { name: string; does: string; gets: string }[] };
   compare: {
@@ -38,7 +42,9 @@ export type AiCopy = {
     names: [string, string];
     rows: { label: string; a: string; b: string; price?: boolean }[];
     note: string;
+    ask: string;
   };
+  band: { title: string; body: string };
   faqTitle: string;
   faqs: { q: string; a: string }[];
   form: {
@@ -84,7 +90,16 @@ export const aiEn: AiCopy = {
     ],
   },
   other: { label: "中文", href: "/ai-zh" },
-  nav: { how: "How it runs", price: "Prices", faq: "Questions", contact: "Contact" },
+  sections: [
+    { id: "example", label: "Example" },
+    { id: "about", label: "About" },
+    { id: "how", label: "How it runs" },
+    { id: "prices", label: "Prices" },
+    { id: "faq", label: "Questions" },
+  ],
+  menu: "Menu",
+  close: "Close",
+  ctaShort: "Book a call",
   h1: "Where does AI belong in your company?",
   intro:
     "I'm Gregory Chan. I run workshops with leadership and staff to find out, then build what's worth building and help your people take it up.",
@@ -111,7 +126,7 @@ export const aiEn: AiCopy = {
     legend: { ai: "Needs AI", auto: "Ordinary automation", person: "Stays with a person" },
   },
   letter: {
-    label: "About Gregory",
+    title: "Why I start with people",
     paras: [
       "For more than six years I've led change management for global clients, in companies of up to 500 people and in rooms that ran from the C-suite to the front line. New tools fail there for ordinary reasons: the work around them never changed, or the people using them were the last to hear.",
       "AI fails the same way, so I run AI adaptation as change management. We agree why, show each team what changes for them, train people on their own work, and check later that it held.",
@@ -174,6 +189,11 @@ export const aiEn: AiCopy = {
       { label: "Afterwards", a: "30 days of email support", b: "A presentation to leadership" },
     ],
     note: "Go ahead with a build within 60 days and the fee comes off its price. Builds and ongoing support are quoted once we both know what's needed.",
+    ask: "Ask about this",
+  },
+  band: {
+    title: "Bring me the process everyone complains about.",
+    body: "We'll talk it through on a first call and I'll tell you whether AI is the right fix.",
   },
   faqTitle: "Questions people ask me",
   faqs: [
@@ -219,7 +239,16 @@ export const aiZh: AiCopy = {
     keywords: ["AI 轉型", "企業 AI", "AI 變革管理", "變革管理顧問", "AI 準備度評估", "AI 策略顧問", "AI 工作坊", "溫哥華 AI 顧問", "香港 AI 顧問", "工作流程自動化"],
   },
   other: { label: "English", href: "/ai" },
-  nav: { how: "合作流程", price: "收費", faq: "常見問題", contact: "聯絡" },
+  sections: [
+    { id: "example", label: "例子" },
+    { id: "about", label: "關於我" },
+    { id: "how", label: "合作流程" },
+    { id: "prices", label: "收費" },
+    { id: "faq", label: "常見問題" },
+  ],
+  menu: "選單",
+  close: "關閉",
+  ctaShort: "預約通話",
   h1: "你的公司，|哪裡真正需要 AI？",
   intro: "我是 Gregory Chan。我與管理層和員工一起做工作坊，找出答案，再建立值得做的系統，並協助團隊真正用起來。",
   cta: "預約首次通話",
@@ -244,7 +273,7 @@ export const aiZh: AiCopy = {
     legend: { ai: "需要 AI", auto: "一般自動化", person: "由人處理" },
   },
   letter: {
-    label: "關於 Gregory",
+    title: "為甚麼由人開始",
     paras: [
       "過去六年多，我為環球客戶主導變革管理，走進最多 500 人的機構，由最高管理層到前線員工都一起工作過。新工具失敗的原因往往很平常：工作方式沒有跟着改變，或者真正使用的人最後才知道。",
       "AI 也一樣。所以我用變革管理的方法推動 AI 轉型：先說清楚原因，讓每個團隊知道自己會有甚麼改變，用他們手上的工作來培訓，之後再回來檢查成效。",
@@ -281,6 +310,11 @@ export const aiZh: AiCopy = {
       { label: "之後", a: "30 天電郵支援", b: "向管理層匯報" },
     ],
     note: "60 天內決定展開建立項目，費用可全數抵扣。建立及持續支援的費用，會在雙方清楚需要之後才報價。",
+    ask: "查詢此方案",
+  },
+  band: {
+    title: "帶來一個|人人都抱怨的流程。",
+    body: "首次通話時我們一起拆解，我會告訴你 AI 是否合適的解決方法。",
   },
   faqTitle: "常見問題",
   faqs: [

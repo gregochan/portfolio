@@ -1,14 +1,17 @@
-/* AI advisory (/ai, /ai-zh). White page, black ink, ruled tables. --mark is a highlighter: it only
-   ever marks what AI handles (and the text a visitor selects). */
+/* AI advisory (/ai, /ai-zh). Sections alternate off-white and white; tables carry solid columns.
+   --mark is the highlighter: what AI handles on the map, and the one call-to-action band. */
 .adv {
   --ink: #111412;
   --soft: #4c534f;
-  --rule: #cfd4d0;
+  --rule: #c6cbc4;
+  --off: #f1f1ea;
+  --bar: 73px;
+  --gap: clamp(72px, 8.5vw, 128px);
   --green: #0b3d2a;
   --mark: #e9fb2f;
   --sans: "Google Sans Flex", "Noto Sans TC", "Helvetica Neue", Arial, sans-serif;
   --serif: "Instrument Serif", "Noto Serif TC", Georgia, serif;
-  background: #fff;
+  background: var(--off);
   color: var(--ink);
   font: 400 17px/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -16,7 +19,7 @@
   color-scheme: light;
 }
 html:has(main.adv) {
-  background: #fff;
+  background: #f1f1ea;
   scroll-behavior: smooth;
 }
 .adv-in {
@@ -50,7 +53,7 @@ html:has(main.adv) {
   color: var(--ink);
 }
 .adv section[id] {
-  scroll-margin-top: 32px;
+  scroll-margin-top: var(--bar);
 }
 .adv h2 {
   font-size: clamp(30px, 3.5vw, 50px);
@@ -81,23 +84,38 @@ html:has(main.adv) {
 
 /* header */
 .adv-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--off);
+  border-bottom: 1px solid var(--ink);
+}
+.adv-bar .adv-in {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 24px;
-  padding-block: 22px;
+  gap: 28px;
+  height: calc(var(--bar) - 1px);
 }
 .adv-bar nav {
   display: flex;
   gap: 28px;
-  font-size: 16px;
+  margin-inline: auto;
 }
 .adv-bar a {
+  font-size: 16px;
   text-decoration: none;
   white-space: nowrap;
 }
+.adv-bar nav a {
+  padding-block: 10px;
+  text-underline-offset: 0.45em;
+}
 .adv-bar nav a:hover {
   text-decoration: underline;
+}
+.adv-bar nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 .adv .adv-name {
   display: flex;
@@ -108,6 +126,20 @@ html:has(main.adv) {
 .adv-name svg {
   height: 25px;
   width: auto;
+}
+.adv .adv-bar .adv-btn {
+  font-size: 16px;
+  padding: 14px 18px;
+}
+.adv-menu {
+  display: none;
+  font: 500 16px/1 var(--sans);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  min-height: 44px;
+  padding: 0;
+  cursor: pointer;
 }
 
 /* opening */
@@ -133,6 +165,9 @@ html:has(main.adv) {
 }
 
 /* process map */
+.adv-example {
+  padding-bottom: clamp(64px, 7vw, 104px);
+}
 .adv .map {
   border-top: 2px solid var(--ink);
   padding-top: 16px;
@@ -194,7 +229,7 @@ html:has(main.adv) {
   fill: var(--ink);
 }
 .map-hole {
-  fill: #fff;
+  fill: var(--off);
 }
 .map-hl {
   fill: var(--mark);
@@ -214,7 +249,7 @@ html:has(main.adv) {
 .map-label {
   font-size: 14.5px;
   paint-order: stroke;
-  stroke: #fff;
+  stroke: var(--off);
   stroke-width: 5px;
   stroke-linejoin: round;
 }
@@ -270,11 +305,18 @@ html:has(main.adv) {
 
 /* letter */
 .adv-letter {
-  padding-block: clamp(96px, 11vw, 168px);
+  background: #fff;
+  padding-block: var(--gap);
 }
-.adv-letter > div {
-  max-width: 830px;
-  margin-left: 25%;
+.adv-letter .adv-in {
+  display: grid;
+  grid-template-columns: 25% minmax(0, 830px);
+}
+.adv-letter h2 {
+  font-size: clamp(24px, 2vw, 29px);
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+  padding-right: 32px;
 }
 .adv-letter p {
   font-family: var(--serif);
@@ -301,10 +343,11 @@ html:has(main.adv) {
   transform: rotate(-6deg);
 }
 
-/* tables */
+/* tables: the column that matters is a solid sheet, so it separates from the band behind it */
 .adv table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   table-layout: fixed;
   margin-top: clamp(32px, 4vw, 56px);
 }
@@ -312,54 +355,107 @@ html:has(main.adv) {
   text-align: left;
   vertical-align: top;
   font-weight: 400;
-  padding: 0 clamp(16px, 3vw, 48px) 0 0;
-}
-.adv tbody tr {
-  border-top: 1px solid var(--rule);
-}
-.adv thead tr + tr,
-.adv tbody tr:first-child {
-  border-top: 2px solid var(--ink);
-}
-.adv thead > tr > * {
-  padding-bottom: 14px;
-}
-.adv-how thead th {
-  color: var(--soft);
-}
-.adv-how thead > tr > :first-child,
-.adv-prices thead > tr > :first-child {
-  width: 25%;
-}
-.adv-how tbody > tr > * {
-  padding-block: 28px 36px;
+  padding: 0 clamp(16px, 2.6vw, 40px) 0 0;
   text-wrap: pretty;
 }
+.adv thead > tr > :first-child {
+  width: 25%;
+}
+.adv-how,
+.adv-prices {
+  padding-block: var(--gap);
+}
+
+/* phases: joined by the same line and stops as the process map */
+.adv-how thead th {
+  font-weight: 500;
+  padding-block: 16px;
+}
+.adv-how thead th:last-child {
+  background: var(--green);
+  color: #fff;
+  padding: 16px 32px;
+}
+.adv-how tbody > tr > * {
+  padding-block: 34px 42px;
+  border-top: 1px solid var(--ink);
+}
 .adv-how tbody th {
+  position: relative;
+  padding-left: 42px;
   font-size: clamp(28px, 2.9vw, 42px);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.03em;
 }
+.adv-how tbody th::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: -1px;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+}
+.adv-how tbody tr:first-child th::before {
+  top: 48px;
+}
+.adv-how tbody tr:last-child th::before {
+  bottom: auto;
+  height: 50px;
+}
+.adv-how tbody th::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(34px + 0.5em - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.adv-how tbody td:last-child {
+  background: #fff;
+  padding-inline: 32px;
+  font-weight: 500;
+}
+
+/* prices */
 .adv-prices {
-  padding-block: clamp(96px, 11vw, 160px);
+  background: #fff;
+}
+.adv-prices :is(th, td):not(:first-child) {
+  background: var(--off);
+  background-clip: padding-box;
+  border-left: 16px solid #fff;
+  padding-inline: clamp(20px, 2.4vw, 34px);
+}
+.adv-prices thead th:not(:first-child),
+.adv-prices .price td:not(:first-child) {
+  background-color: var(--green);
+  color: #fff;
 }
 .adv-prices thead th {
   font-size: clamp(18px, 1.8vw, 25px);
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.015em;
-  vertical-align: bottom;
+  padding-top: 28px;
 }
 .adv-prices tbody > tr > * {
-  padding-block: 15px 17px;
-  text-wrap: pretty;
+  padding-block: 16px 18px;
+}
+.adv-prices tbody tr:not(.price) > * {
+  box-shadow: inset 0 -1px var(--rule);
 }
 .adv-prices tbody th {
-  color: var(--soft);
+  font-weight: 500;
 }
 .adv-prices .price > * {
-  padding-block: 22px 24px;
+  padding-block: 12px 30px;
+}
+.adv-prices .price th {
+  vertical-align: bottom;
 }
 .adv-prices .price td {
   font-size: clamp(22px, 2.9vw, 42px);
@@ -367,23 +463,51 @@ html:has(main.adv) {
   line-height: 1.12;
   letter-spacing: -0.03em;
 }
+.adv-prices tfoot td {
+  padding-block: 28px 32px;
+}
 .adv-note {
-  margin-left: 25% !important;
-  padding-top: 24px !important;
-  border-top: 2px solid var(--ink);
-  max-width: none;
+  margin-left: calc(25% + 16px) !important;
+  padding-top: 26px !important;
+  max-width: 46em;
   text-wrap: pretty;
+}
+
+/* call to action */
+.adv-band {
+  background: var(--mark);
+}
+.adv-band .adv-in {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 28px clamp(32px, 5vw, 80px);
+  align-items: end;
+  padding-block: clamp(56px, 6vw, 88px);
+}
+.adv-band h2 {
+  font-size: clamp(36px, 5.2vw, 78px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.adv-band p {
+  font-size: 19px;
+  line-height: 1.45;
+  margin-bottom: 24px;
 }
 
 /* questions people ask */
 .adv-faq {
-  padding-bottom: clamp(96px, 11vw, 160px);
+  padding-block: var(--gap);
 }
 .adv-faq dl {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 44px clamp(32px, 6vw, 96px);
+  gap: 40px clamp(32px, 6vw, 96px);
   margin-top: clamp(32px, 4vw, 56px);
+}
+.adv-faq dl > div {
+  border-top: 1px solid var(--ink);
+  padding-top: 18px;
 }
 .adv-faq dt {
   font-size: 20px;
@@ -438,6 +562,9 @@ html:has(main.adv) {
 }
 
 /* contact */
+.adv-foot {
+  border-top: 1px solid var(--ink);
+}
 .adv-contact {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
@@ -546,6 +673,10 @@ html:has(main.adv) {
 .adv.zh :is(h2, .adv-ask button) {
   line-height: 1.32;
 }
+.adv.zh .adv-band h2 {
+  font-size: clamp(30px, 4.3vw, 62px);
+  letter-spacing: 0;
+}
 .adv.zh .adv-contact h2 {
   font-size: clamp(28px, 2.5vw, 34px);
 }
@@ -582,6 +713,7 @@ html:has(main.adv) {
   .map .map-tall {
     display: block;
     max-width: 520px;
+    margin-top: 32px;
   }
   .map figcaption {
     flex-direction: column;
@@ -589,21 +721,59 @@ html:has(main.adv) {
   .map figcaption ul {
     flex-wrap: wrap;
   }
-  .adv-letter > div,
   .adv-note {
     margin-left: 0 !important;
   }
+  .adv-letter .adv-in {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  /* section links fold into a menu under the header */
+  .adv-menu {
+    display: block;
+  }
+  .adv-bar .adv-in {
+    gap: 18px;
+  }
+  .adv-name {
+    margin-right: auto;
+  }
+  .adv-bar nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px clamp(20px, 4.4vw, 64px) 20px;
+    background: var(--off);
+    border-block: 1px solid var(--ink);
+  }
+  .adv-bar.open nav {
+    display: flex;
+  }
+  .adv-bar nav a {
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    padding-block: 12px;
+  }
+  .adv-band .adv-in,
   .adv-ask .adv-in,
   .adv-contact {
     grid-template-columns: 1fr;
   }
 }
 @media (max-width: 700px) {
-  .adv-bar nav {
-    gap: 20px;
+  .adv {
+    --bar: 65px;
   }
-  .adv-bar nav a:not(.keep) {
-    display: none;
+  .adv-bar .adv-in {
+    gap: 12px;
+  }
+  .adv .adv-bar .adv-btn {
+    padding: 13px 11px;
   }
   .map-title span {
     display: block;
@@ -619,7 +789,7 @@ html:has(main.adv) {
     grid-template-columns: 1fr;
     gap: 32px;
   }
-  /* phases stack: name, then each column under its own heading */
+  /* phases stack: name, what we do, then the outcome on its own sheet */
   .adv-how thead {
     position: absolute;
     clip-path: inset(50%);
@@ -627,56 +797,98 @@ html:has(main.adv) {
   .adv-how :is(tbody, tr, th, td) {
     display: block;
   }
-  .adv-how tbody tr {
-    padding-block: 22px 26px;
-  }
   .adv-how tbody > tr > * {
+    border: 0;
     padding: 0;
+  }
+  .adv-how tbody tr {
+    position: relative;
+    padding: 0 0 44px 34px;
+  }
+  .adv-how tbody tr:last-child {
+    padding-bottom: 0;
+  }
+  .adv-how tbody th {
+    position: static;
+    padding: 0;
+  }
+  .adv-how tbody th::before,
+  .adv-how tbody tr:first-child th::before {
+    top: 14px;
+    bottom: -14px;
+  }
+  .adv-how tbody tr:last-child th::before {
+    display: none;
+  }
+  .adv-how tbody th::after {
+    top: 8px;
   }
   .adv-how tbody td {
     margin-top: 16px;
   }
-  .adv-how td::before {
+  .adv-how tbody td:last-child {
+    padding: 16px 18px 18px;
+  }
+  .adv-how td::before,
+  .adv-prices tbody td::before {
     content: attr(data-l);
     display: block;
     color: var(--soft);
     font-size: 15px;
+    font-weight: 400;
   }
-  /* prices keep two columns; the row label moves above them */
-  .adv-prices :is(thead, tbody) {
+  /* prices keep two columns, with each row's label inside the cell */
+  .adv-prices :is(thead, tbody, tfoot) {
     display: block;
   }
   .adv-prices tr {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    column-gap: 18px;
+    column-gap: 8px;
   }
-  .adv-prices thead td {
+  .adv-prices tr > :first-child {
     display: none;
   }
-  .adv-prices :is(th, td) {
-    padding-right: 0;
+  .adv-prices :is(th, td):not(:first-child) {
+    border-left: 0;
+    padding-inline: 14px;
   }
-  .adv-prices tbody > tr > * {
-    padding-block: 2px 14px;
+  .adv-prices thead th {
+    padding-top: 18px;
   }
-  .adv-prices tbody th {
-    grid-column: 1 / -1;
-    padding-block: 12px 0;
-    font-size: 15px;
+  .adv-prices .price td {
+    font-size: 22px;
+    padding-block: 12px 20px;
   }
-  .adv-prices tbody .price th {
-    padding-block: 12px 0;
-  }
-  .adv-prices tbody .price td {
-    padding-block: 2px 18px;
-    font-size: 23px;
+  .adv-prices tbody .price td::before {
+    display: none;
   }
   .adv.zh .price td {
-    font-size: 18px;
+    font-size: 16px;
+  }
+  .adv-prices tfoot td {
+    padding-block: 18px;
+  }
+  .adv-prices tfoot .adv-btn {
+    display: block;
+    text-align: center;
+    font-size: 16px;
+    padding-inline: 6px;
   }
   .adv-contact form {
     grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 380px) {
+  .adv-name svg {
+    display: none;
+  }
+  .adv-bar .adv-in {
+    gap: 9px;
+    padding-inline: 14px;
+  }
+  .adv-bar :is(a, .adv-menu, .adv-btn) {
+    font-size: 15px !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {

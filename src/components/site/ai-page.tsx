@@ -1,6 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { AiHeader } from "@/components/site/ai-header";
 import { AiMap } from "@/components/site/ai-map";
 import { AiContact } from "@/components/site/ai-form";
 import { GMark } from "@/components/site/g-mark";
@@ -58,7 +59,11 @@ export function AiPage({ c }: { c: AiCopy }) {
         makesOffer: c.compare.names.map((name, i) => ({
           "@type": "Offer",
           name,
-          priceSpecification: { "@type": "PriceSpecification", minPrice: i ? aiPrices.assessment : aiPrices.workshop, priceCurrency: "CAD" },
+          priceSpecification: {
+            "@type": "PriceSpecification",
+            minPrice: i ? aiPrices.assessment : aiPrices.workshop,
+            priceCurrency: "CAD",
+          },
         })),
       },
       {
@@ -69,7 +74,7 @@ export function AiPage({ c }: { c: AiCopy }) {
   };
 
   return (
-    <main className={`adv${zh ? " zh" : ""}`} lang={zh ? "zh-Hant" : "en"}>
+    <main id="top" className={`adv${zh ? " zh" : ""}`} lang={zh ? "zh-Hant" : "en"}>
       {zh && (
         <link
           rel="stylesheet"
@@ -79,22 +84,7 @@ export function AiPage({ c }: { c: AiCopy }) {
       )}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <header className="adv-bar adv-in">
-        <Link href={c.path} className="adv-name">
-          <GMark /> {site.name}
-        </Link>
-        <nav>
-          <a href="#how">{c.nav.how}</a>
-          <a href="#prices">{c.nav.price}</a>
-          <a href="#faq">{c.nav.faq}</a>
-          <a href="#contact" className="keep">
-            {c.nav.contact}
-          </a>
-          <Link href={c.other.href} hrefLang={otherLang} lang={otherLang} className="keep">
-            {c.other.label}
-          </Link>
-        </nav>
-      </header>
+      <AiHeader c={c} />
 
       <section className="adv-hero adv-in">
         <h1>{lines(c.h1)}</h1>
@@ -106,80 +96,113 @@ export function AiPage({ c }: { c: AiCopy }) {
         </div>
       </section>
 
-      <div className="adv-in">
+      <section className="adv-in adv-example" id="example" aria-label={c.map.title}>
         <AiMap m={c.map} />
-      </div>
+      </section>
 
-      <section className="adv-letter adv-in" aria-label={c.letter.label}>
-        <div>
-          {c.letter.paras.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-          <footer>
-            <GMark />
-            <span>{c.letter.sign}</span>
-          </footer>
+      <section className="adv-letter" id="about" aria-labelledby="about-t">
+        <div className="adv-in">
+          <h2 id="about-t">{c.letter.title}</h2>
+          <div>
+            {c.letter.paras.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+            <footer>
+              <GMark />
+              <span>{c.letter.sign}</span>
+            </footer>
+          </div>
         </div>
       </section>
 
-      <section className="adv-how adv-in" id="how" aria-labelledby="how-t">
-        <h2 id="how-t">{c.how.title}</h2>
-        <table>
-          <thead>
-            <tr>
-              <td />
-              <th scope="col">{c.how.cols[0]}</th>
-              <th scope="col">{c.how.cols[1]}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {c.how.rows.map((r) => (
-              <tr key={r.name}>
-                <th scope="row">{r.name}</th>
-                <td data-l={c.how.cols[0]}>{r.does}</td>
-                <td data-l={c.how.cols[1]}>{r.gets}</td>
+      <section className="adv-how" id="how" aria-labelledby="how-t">
+        <div className="adv-in">
+          <h2 id="how-t">{c.how.title}</h2>
+          <table>
+            <thead>
+              <tr>
+                <td />
+                <th scope="col">{c.how.cols[0]}</th>
+                <th scope="col">{c.how.cols[1]}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <section className="adv-prices adv-in" id="prices" aria-labelledby="prices-t">
-        <h2 id="prices-t">{c.compare.title}</h2>
-        <table>
-          <thead>
-            <tr>
-              <td />
-              {c.compare.names.map((n) => (
-                <th scope="col" key={n}>
-                  {n}
-                </th>
+            </thead>
+            <tbody>
+              {c.how.rows.map((r) => (
+                <tr key={r.name}>
+                  <th scope="row">{r.name}</th>
+                  <td data-l={c.how.cols[0]}>{r.does}</td>
+                  <td data-l={c.how.cols[1]}>{r.gets}</td>
+                </tr>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {c.compare.rows.map((r) => (
-              <tr key={r.label} className={r.price ? "price" : undefined}>
-                <th scope="row">{r.label}</th>
-                <td>{lines(r.a)}</td>
-                <td>{lines(r.b)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="adv-note">{c.compare.note}</p>
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <section className="adv-faq adv-in" id="faq" aria-labelledby="faq-t">
-        <h2 id="faq-t">{c.faqTitle}</h2>
-        <dl>
-          {c.faqs.map((f) => (
-            <div key={f.q}>
-              <dt>{f.q}</dt>
-              <dd>{f.a}</dd>
-            </div>
-          ))}
-        </dl>
+      <section className="adv-prices" id="prices" aria-labelledby="prices-t">
+        <div className="adv-in">
+          <h2 id="prices-t">{c.compare.title}</h2>
+          <table>
+            <thead>
+              <tr>
+                <td />
+                {c.compare.names.map((n) => (
+                  <th scope="col" key={n}>
+                    {n}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {c.compare.rows.map((r) => (
+                <tr key={r.label} className={r.price ? "price" : undefined}>
+                  <th scope="row">{r.label}</th>
+                  <td data-l={r.label}>{lines(r.a)}</td>
+                  <td data-l={r.label}>{lines(r.b)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td />
+                {c.compare.names.map((n, i) => (
+                  <td key={n}>
+                    <a className="adv-btn" href="#contact" data-interest={c.form.options[i].value} aria-label={`${c.compare.ask}: ${n}`}>
+                      {c.compare.ask}
+                    </a>
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
+          </table>
+          <p className="adv-note">{c.compare.note}</p>
+        </div>
+      </section>
+
+      <section className="adv-band" aria-labelledby="band-t">
+        <div className="adv-in">
+          <h2 id="band-t">{lines(c.band.title)}</h2>
+          <div>
+            <p>{c.band.body}</p>
+            <a className="adv-btn" href="#contact">
+              {c.cta}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="adv-faq" id="faq" aria-labelledby="faq-t">
+        <div className="adv-in">
+          <h2 id="faq-t">{c.faqTitle}</h2>
+          <dl>
+            {c.faqs.map((f) => (
+              <div key={f.q}>
+                <dt>{f.q}</dt>
+                <dd>{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
 
       <AiContact c={c} />

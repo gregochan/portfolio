@@ -16,6 +16,20 @@ export function AiContact({ c }: { c: AiCopy }) {
     started.current = Date.now();
   }, []);
 
+  // "Ask about this" under each offer picks that offer in the form
+  const [interest, setInterest] = React.useState(f.options[2].value);
+  React.useEffect(() => {
+    const pick = (e: MouseEvent) => {
+      const v = (e.target as Element).closest<HTMLElement>("[data-interest]")?.dataset.interest;
+      if (v) {
+        setInterest(v);
+        setState((s) => (s === "sent" ? "idle" : s));
+      }
+    };
+    document.addEventListener("click", pick);
+    return () => document.removeEventListener("click", pick);
+  }, []);
+
   const answer = (q: string) => {
     setState((s) => (s === "sent" ? "idle" : s));
     // swap the question if they pick another before writing; otherwise add it below what's there
@@ -102,7 +116,7 @@ export function AiContact({ c }: { c: AiCopy }) {
             </label>
             <label>
               <span>{f.interest}</span>
-              <select name="interest" defaultValue={f.options[2].value}>
+              <select name="interest" value={interest} onChange={(e) => setInterest(e.target.value)}>
                 {f.options.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
