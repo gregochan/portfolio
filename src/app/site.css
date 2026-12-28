@@ -3417,10 +3417,15 @@ html:has(main.site) body {
 #book {
   scroll-margin-top: 40px;
 }
-/* Chinese pages: the serif face has no Chinese, so fall back to good system serifs */
-.ai-page.zh .serif,
-.ai-page.zh h1 {
-  font-family: var(--font-serif), "Songti TC", "Noto Serif TC", "Noto Serif CJK TC", "PMingLiU", serif;
+/* Chinese pages: Latin keeps the site's faces, Chinese characters fall through to Noto TC */
+.ai-page.zh {
+  font-family: var(--font-sans), "Noto Sans TC", sans-serif;
+}
+.ai-page.zh :is(.serif, h1, h2, .num-v) {
+  font-family: var(--font-serif), "Noto Serif TC", serif;
+}
+.ai-page.zh :is(input, textarea, select, button) {
+  font-family: inherit;
 }
 .ai-page.zh .wp-head h1 {
   font-size: 128px;
@@ -3451,4 +3456,7 @@ html:has(main.site) body {
   .ai-page.zh .wp-head h1 {
     font-size: 64px;
   }
+}
+.ai-page.zh .num-l {
+  max-width: 280px;
 }

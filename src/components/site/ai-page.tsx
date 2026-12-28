@@ -67,6 +67,14 @@ export function AiPage({ c }: { c: AiCopy }) {
 
   return (
     <main className={`site ai-page${zh ? " zh" : ""}`} lang={zh ? "zh-Hant" : "en"}>
+      {zh && (
+        // Chinese faces for this page only; React moves the stylesheet into <head>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..700&family=Noto+Serif+TC:wght@400;500&display=swap"
+          precedence="default"
+        />
+      )}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Nav />
 
