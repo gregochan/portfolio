@@ -33,6 +33,19 @@ export type AiCopy = {
   side: { b: string; p: string }[];
   provider: string;
   serviceTypes: string[];
+  ui: {
+    brand: string;
+    nav: { approach: string; capabilities: string; engagements: string; faq: string };
+    eyebrow: string;
+    heroTitle: string;
+    heroLede: string;
+    secondaryCta: string;
+    trust: string[];
+    credTitle: string;
+    credNote: string;
+    portfolio: string;
+    footer: string;
+  };
 };
 
 export const aiEn: AiCopy = {
@@ -151,6 +164,19 @@ export const aiEn: AiCopy = {
     { b: "Languages", p: "English, Cantonese, Mandarin" },
   ],
   provider: "AI adaptation & change management strategist",
+  ui: {
+    brand: "AI Advisory",
+    nav: { approach: "Approach", capabilities: "Capabilities", engagements: "Engagements", faq: "FAQ" },
+    eyebrow: "AI adaptation & change management",
+    heroTitle: "Make AI work for your people, not around them.",
+    heroLede: "I help leadership teams decide where AI creates real value — then bring their people with them, from the boardroom to the front line.",
+    secondaryCta: "View engagements",
+    trust: ["Vancouver", "Hong Kong", "Online"],
+    credTitle: "Track record",
+    credNote: "Workshops in English, Cantonese and Mandarin.",
+    portfolio: "Design portfolio",
+    footer: "AI adaptation & change management for growing organisations.",
+  },
   serviceTypes: ["AI adaptation", "AI change management", "AI strategy", "AI readiness assessment", "Leadership workshops", "Workflow automation"],
 };
 
@@ -252,5 +278,18 @@ export const aiZh: AiCopy = {
     { b: "語言", p: "英語、廣東話、普通話" },
   ],
   provider: "AI 轉型及變革管理策略顧問",
+  ui: {
+    brand: "AI 顧問",
+    nav: { approach: "合作流程", capabilities: "服務範疇", engagements: "合作方案", faq: "常見問題" },
+    eyebrow: "AI 轉型及變革管理",
+    heroTitle: "讓 AI 真正融入\n你的團隊。",
+    heroLede: "我協助管理層找出 AI 真正創造價值的地方，並帶領員工一同前進——由董事會到前線。",
+    secondaryCta: "查看合作方案",
+    trust: ["溫哥華", "香港", "網上"],
+    credTitle: "經驗",
+    credNote: "工作坊可以英語、廣東話或普通話進行。",
+    portfolio: "設計作品集",
+    footer: "為成長中的機構提供 AI 轉型及變革管理。",
+  },
   serviceTypes: ["AI 轉型", "AI 變革管理", "AI 策略", "AI 準備度評估", "管理層工作坊", "工作流程自動化"],
 };
